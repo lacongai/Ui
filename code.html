@@ -1,0 +1,2283 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MiKiLib · iOS 27 Liquid Glass Web Tester</title>
+  <style>
+    :root {
+      --mx: 50%;
+      --my: 20%;
+
+      --leaf: #18bd67;
+      --leaf-bright: #49ea95;
+      --leaf-deep: #0e8e4b;
+      --leaf-soft: rgba(24, 189, 103, 0.16);
+      --leaf-glow: rgba(24, 189, 103, 0.36);
+
+      /* Ultra-clear White Liquid Glass (iOS 27 style) */
+      --glass-window: linear-gradient(150deg, rgba(255, 255, 255, 0.50) 0%, rgba(255, 255, 255, 0.22) 48%, rgba(255, 255, 255, 0.36) 100%);
+      --glass-trough: linear-gradient(180deg, rgba(255, 255, 255, 0.26) 0%, rgba(240, 250, 245, 0.18) 100%);
+      --glass-card: linear-gradient(160deg, rgba(255, 255, 255, 0.46) 0%, rgba(255, 255, 255, 0.24) 100%);
+      --glass-pill: linear-gradient(165deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.36) 52%, rgba(255, 255, 255, 0.54) 100%);
+      --glass-pill-hover: linear-gradient(165deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.54) 55%, rgba(255, 255, 255, 0.74) 100%);
+      --glass-leaf-pill: linear-gradient(145deg, rgba(64, 232, 142, 0.58) 0%, rgba(24, 189, 103, 0.44) 55%, rgba(18, 152, 82, 0.56) 100%);
+      --glass-popover: linear-gradient(155deg, rgba(255, 255, 255, 0.85) 0%, rgba(250, 255, 252, 0.66) 100%);
+
+      --rim-bevel: linear-gradient(135deg, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0.35) 35%, rgba(88, 238, 156, 0.42) 68%, rgba(255, 255, 255, 0.96) 100%);
+      --rim-subtle: rgba(255, 255, 255, 0.84);
+      --rim-accent: rgba(24, 189, 103, 0.44);
+      --spec-top: rgba(255, 255, 255, 0.96);
+      --inner-shadow: rgba(12, 42, 26, 0.10);
+
+      --shadow-window:
+        0 38px 90px -14px rgba(10, 38, 22, 0.28),
+        0 16px 36px -8px rgba(10, 38, 22, 0.16),
+        0 2px 6px rgba(10, 38, 22, 0.08);
+      --shadow-float:
+        0 26px 58px -10px rgba(10, 38, 22, 0.28),
+        0 10px 24px -6px rgba(10, 38, 22, 0.16);
+      --shadow-pill:
+        0 6px 16px -3px rgba(12, 42, 26, 0.12),
+        0 2px 5px rgba(12, 42, 26, 0.06);
+
+      --text-primary: #0b1912;
+      --text-secondary: #2e493b;
+      --text-muted: #567364;
+      --text-on-leaf: #072816;
+
+      --track-off: rgba(145, 175, 158, 0.48);
+      --separator: rgba(14, 54, 32, 0.12);
+
+      --scene-bg: linear-gradient(135deg, #bdf2d4 0%, #eafaf1 38%, #a6e9c5 74%, #d6f7e5 100%);
+    }
+
+    html[data-theme="dark"] {
+      --leaf: #3ce088;
+      --leaf-bright: #75f6b0;
+      --leaf-deep: #75f6b0;
+      --leaf-soft: rgba(60, 224, 136, 0.20);
+      --leaf-glow: rgba(60, 224, 136, 0.38);
+
+      --glass-window: linear-gradient(150deg, rgba(28, 40, 35, 0.56) 0%, rgba(14, 22, 19, 0.36) 50%, rgba(22, 34, 29, 0.48) 100%);
+      --glass-trough: linear-gradient(180deg, rgba(16, 24, 21, 0.48) 0%, rgba(10, 16, 14, 0.34) 100%);
+      --glass-card: linear-gradient(160deg, rgba(32, 46, 40, 0.48) 0%, rgba(18, 28, 24, 0.32) 100%);
+      --glass-pill: linear-gradient(165deg, rgba(58, 82, 71, 0.52) 0%, rgba(30, 44, 38, 0.36) 55%, rgba(44, 62, 54, 0.48) 100%);
+      --glass-pill-hover: linear-gradient(165deg, rgba(72, 102, 88, 0.66) 0%, rgba(40, 58, 50, 0.48) 55%, rgba(54, 78, 67, 0.60) 100%);
+      --glass-leaf-pill: linear-gradient(145deg, rgba(64, 224, 138, 0.46) 0%, rgba(30, 178, 98, 0.34) 55%, rgba(48, 208, 122, 0.44) 100%);
+      --glass-popover: linear-gradient(155deg, rgba(28, 40, 35, 0.88) 0%, rgba(16, 24, 21, 0.78) 100%);
+
+      --rim-bevel: linear-gradient(135deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.10) 38%, rgba(60, 224, 136, 0.40) 70%, rgba(255, 255, 255, 0.42) 100%);
+      --rim-subtle: rgba(235, 255, 245, 0.22);
+      --rim-accent: rgba(74, 232, 146, 0.48);
+      --spec-top: rgba(255, 255, 255, 0.28);
+      --inner-shadow: rgba(0, 0, 0, 0.38);
+
+      --shadow-window:
+        0 40px 96px -12px rgba(0, 0, 0, 0.72),
+        0 18px 40px -8px rgba(0, 0, 0, 0.48);
+      --shadow-float:
+        0 28px 64px -10px rgba(0, 0, 0, 0.68),
+        0 12px 28px -6px rgba(0, 0, 0, 0.46);
+      --shadow-pill:
+        0 6px 18px -3px rgba(0, 0, 0, 0.36),
+        0 2px 6px rgba(0, 0, 0, 0.24);
+
+      --text-primary: #f4fcf8;
+      --text-secondary: #bdd8ca;
+      --text-muted: #82a694;
+      --text-on-leaf: #edfff5;
+
+      --track-off: rgba(42, 60, 51, 0.65);
+      --separator: rgba(220, 255, 236, 0.14);
+
+      --scene-bg: radial-gradient(circle at 20% 20%, #0e3b28 0%, #06140f 55%, #030706 100%);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", sans-serif;
+      background: var(--scene-bg);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+      transition: background 0.45s ease, color 0.3s ease;
+    }
+
+    /* Vibrant organic shapes & crisp ribbons behind glass */
+    .scene-backdrop {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .scene-orb {
+      position: absolute;
+      border-radius: 999px;
+      animation: drift 16s ease-in-out infinite alternate;
+    }
+
+    .orb-emerald {
+      width: 460px;
+      height: 460px;
+      top: -100px;
+      left: 5%;
+      background: radial-gradient(circle at 35% 35%, #55f29c, #12a458 66%, transparent 100%);
+      filter: blur(22px);
+      opacity: 0.62;
+    }
+
+    .orb-mint {
+      width: 520px;
+      height: 520px;
+      bottom: -140px;
+      right: 4%;
+      background: radial-gradient(circle at 40% 40%, #80f8ba, #0d8549 70%, transparent 100%);
+      filter: blur(26px);
+      opacity: 0.56;
+      animation-delay: -7s;
+    }
+
+    .ribbon-prism {
+      position: absolute;
+      width: 780px;
+      height: 210px;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-16deg);
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(16, 172, 90, 0.46), rgba(255, 255, 255, 0.82), rgba(52, 224, 134, 0.52));
+      filter: blur(12px);
+      opacity: 0.68;
+    }
+
+    .orb-highlight {
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      top: 32%;
+      left: 48%;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.96), rgba(145, 248, 192, 0.48) 65%, transparent 100%);
+      filter: blur(14px);
+      opacity: 0.78;
+    }
+
+    html[data-theme="dark"] .orb-emerald { opacity: 0.36; }
+    html[data-theme="dark"] .orb-mint { opacity: 0.34; }
+    html[data-theme="dark"] .ribbon-prism { opacity: 0.26; }
+    html[data-theme="dark"] .orb-highlight { opacity: 0.22; }
+
+    @keyframes drift {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(24px, -18px) scale(1.06); }
+    }
+
+    /* Main Liquid Glass Window */
+    .miki-window {
+      position: relative;
+      z-index: 2;
+      width: min(820px, 100%);
+      background: var(--glass-window);
+      backdrop-filter: blur(20px) saturate(230%) brightness(1.06);
+      -webkit-backdrop-filter: blur(20px) saturate(230%) brightness(1.06);
+      border-radius: 30px;
+      box-shadow:
+        var(--shadow-window),
+        inset 0 2px 1px var(--spec-top),
+        inset 1.5px 0 1px rgba(255, 255, 255, 0.45),
+        inset 0 -3px 6px var(--inner-shadow);
+      overflow: visible;
+      transition: box-shadow 0.35s ease, background 0.35s ease;
+    }
+
+    .miki-window::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1.6px;
+      background: var(--rim-bevel);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .window-glare {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(460px circle at var(--mx) var(--my), rgba(255, 255, 255, 0.34), transparent 62%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    html[data-theme="dark"] .window-glare {
+      background: radial-gradient(460px circle at var(--mx) var(--my), rgba(255, 255, 255, 0.11), transparent 62%);
+    }
+
+    .window-header {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 20px;
+      border-bottom: 1px solid var(--separator);
+      cursor: grab;
+    }
+
+    .window-header:active { cursor: grabbing; }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .leaf-emblem {
+      width: 38px;
+      height: 38px;
+      border-radius: 14px;
+      background: var(--glass-leaf-pill);
+      backdrop-filter: blur(12px) saturate(200%);
+      border: 1.2px solid rgba(255, 255, 255, 0.72);
+      display: grid;
+      place-items: center;
+      box-shadow:
+        0 8px 20px -4px var(--leaf-glow),
+        inset 0 2px 1px rgba(255, 255, 255, 0.76);
+    }
+
+    .leaf-emblem svg {
+      width: 18px;
+      height: 18px;
+      fill: #ffffff;
+      filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.20));
+    }
+
+    .brand-title {
+      font-weight: 750;
+      font-size: 15.5px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Unified Liquid Glass Pill Button */
+    .liquid-pill {
+      position: relative;
+      border: 1.2px solid var(--rim-subtle);
+      background: var(--glass-pill);
+      backdrop-filter: blur(14px) saturate(210%);
+      -webkit-backdrop-filter: blur(14px) saturate(210%);
+      color: var(--text-primary);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 650;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: var(--shadow-pill), inset 0 1.5px 1px var(--spec-top), inset 0 -1px 2px var(--inner-shadow);
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .liquid-pill:hover {
+      background: var(--glass-pill-hover);
+      transform: translateY(-1px) scale(1.02);
+    }
+
+    .liquid-pill:active { transform: scale(0.95); }
+
+    .liquid-pill.leaf-tint {
+      background: var(--glass-leaf-pill);
+      border-color: rgba(255, 255, 255, 0.68);
+      color: var(--text-on-leaf);
+      box-shadow: 0 8px 20px -4px var(--leaf-glow), inset 0 1.5px 1px rgba(255, 255, 255, 0.72);
+    }
+
+    .icon-circle {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      justify-content: center;
+      font-size: 15px;
+    }
+
+    /* Body Grid */
+    .window-body {
+      position: relative;
+      z-index: 5;
+      display: grid;
+      grid-template-columns: 204px 1fr;
+      gap: 15px;
+      padding: 15px 18px 18px;
+      min-height: 495px;
+    }
+
+    .window-body.collapsed { display: none; }
+
+    @media (max-width: 680px) {
+      .window-body { grid-template-columns: 1fr; }
+      .sidebar { flex-direction: row !important; overflow-x: auto; }
+      .tab-slider-pill { display: none !important; }
+    }
+
+    /* Sidebar Frosted Glass Trough + Game-Motion Flickering Illumination */
+    .sidebar {
+      position: relative;
+      overflow: hidden;
+      background: var(--glass-trough);
+      backdrop-filter: blur(28px) saturate(240%);
+      -webkit-backdrop-filter: blur(28px) saturate(240%);
+      border: 1.4px solid var(--rim-subtle);
+      border-radius: 22px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow:
+        inset 0 3px 10px var(--inner-shadow),
+        inset 0 1px 0 var(--spec-top),
+        0 10px 26px -6px rgba(10, 38, 22, 0.12);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .sidebar.motion-active {
+      border-color: rgba(255, 255, 255, 0.98);
+      box-shadow:
+        inset 0 3px 10px var(--inner-shadow),
+        inset 0 1px 0 #ffffff,
+        0 0 26px -2px var(--leaf-glow);
+    }
+
+    /* Frosted glass shimmering & flickering caustic light driven by movement */
+    .sidebar-shimmer {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.35;
+      background:
+        radial-gradient(155px 115px at var(--shimmer-x, 30%) var(--shimmer-y, 24%), rgba(255, 255, 255, 0.95), rgba(73, 234, 149, 0.34) 45%, transparent 74%),
+        linear-gradient(125deg, transparent 20%, rgba(255, 255, 255, 0.65) 48%, rgba(73, 234, 149, 0.32) 54%, transparent 78%);
+      background-size: 100% 100%, 220% 220%;
+      background-position: 0 0, var(--sweep-pos, 0%) 50%;
+      mix-blend-mode: screen;
+      transition: opacity 0.08s linear;
+    }
+
+    .tab-list {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tab-slider-pill {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 40px;
+      border-radius: 15px;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.28) 52%, rgba(255, 255, 255, 0.56) 100%);
+      border: 1.4px solid rgba(255, 255, 255, 0.92);
+      box-shadow:
+        var(--shadow-pill),
+        0 0 22px -2px var(--leaf-glow),
+        inset 0 2px 1px var(--spec-top),
+        inset 0 -1.5px 2px var(--inner-shadow);
+      backdrop-filter: blur(12px) saturate(240%) brightness(1.08);
+      -webkit-backdrop-filter: blur(12px) saturate(240%) brightness(1.08);
+      transition: transform 0.36s cubic-bezier(0.34, 1.42, 0.64, 1), box-shadow 0.2s ease;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    html[data-theme="dark"] .tab-slider-pill {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.22) 0%, rgba(60, 224, 136, 0.14) 55%, rgba(255, 255, 255, 0.16) 100%);
+      border-color: rgba(255, 255, 255, 0.42);
+    }
+
+    .tab-btn {
+      position: relative;
+      z-index: 2;
+      height: 40px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      border-radius: 14px;
+      padding: 0 13px;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: color 0.22s ease, transform 0.16s ease;
+    }
+
+    .tab-btn:hover { color: var(--text-primary); }
+    .tab-btn:active { transform: scale(0.97); }
+
+    .tab-btn.active {
+      color: var(--leaf-deep);
+      font-weight: 700;
+    }
+
+    .tab-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: currentColor;
+      opacity: 0.42;
+      transition: transform 0.24s ease, opacity 0.24s ease, background 0.24s ease, box-shadow 0.24s ease;
+    }
+
+    .tab-btn.active .tab-dot {
+      opacity: 1;
+      transform: scale(1.3);
+      background: var(--leaf);
+      box-shadow: 0 0 10px var(--leaf-glow);
+    }
+
+    .sidebar-footer {
+      position: relative;
+      z-index: 2;
+      margin-top: auto;
+      padding: 10px 6px 4px;
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      border-top: 1px solid var(--separator);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .motion-meter {
+      height: 5px;
+      border-radius: 999px;
+      background: var(--track-off);
+      overflow: hidden;
+    }
+
+    .motion-meter-fill {
+      height: 100%;
+      width: 15%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--leaf), var(--leaf-bright));
+      transition: width 0.08s linear;
+    }
+
+    /* Pages & Sections */
+    .pages {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow: visible;
+    }
+
+    .tab-page {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      animation: pageFade 0.24s ease;
+    }
+
+    .tab-page.active { display: flex; }
+
+    @keyframes pageFade {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-card {
+      position: relative;
+      background: var(--glass-card);
+      border: 1.2px solid var(--rim-subtle);
+      border-radius: 22px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow:
+        var(--shadow-pill),
+        inset 0 1.5px 1px var(--spec-top),
+        inset 0 -1.5px 3px var(--inner-shadow);
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 750;
+      letter-spacing: -0.01em;
+      color: var(--leaf-deep);
+    }
+
+    .section-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: -6px;
+      margin-bottom: 2px;
+    }
+
+    /* Control Rows */
+    .control-row {
+      position: relative;
+      background: var(--glass-pill);
+      border: 1.2px solid var(--rim-subtle);
+      border-radius: 17px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-pill), inset 0 1.5px 1px var(--spec-top);
+      transition: background 0.2s ease, transform 0.16s ease;
+    }
+
+    .control-row:hover { background: var(--glass-pill-hover); }
+
+    .control-label {
+      font-size: 13px;
+      font-weight: 650;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .control-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Unified Liquid Glass Buttons */
+    .glass-btn {
+      position: relative;
+      width: 100%;
+      border: 1.3px solid var(--rim-subtle);
+      background: var(--glass-pill);
+      backdrop-filter: blur(16px) saturate(210%);
+      -webkit-backdrop-filter: blur(16px) saturate(210%);
+      color: var(--text-primary);
+      border-radius: 18px;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      text-align: left;
+      overflow: hidden;
+      box-shadow:
+        var(--shadow-pill),
+        inset 0 2px 1px var(--spec-top),
+        inset 0 -2px 3px var(--inner-shadow);
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .glass-btn::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 6%;
+      right: 6%;
+      height: 48%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.0) 100%);
+      pointer-events: none;
+    }
+
+    html[data-theme="dark"] .glass-btn::before {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.0) 100%);
+    }
+
+    .glass-btn:hover {
+      background: var(--glass-pill-hover);
+      transform: translateY(-1.5px);
+      box-shadow: 0 12px 26px -6px rgba(12, 42, 26, 0.16), inset 0 2px 1px var(--spec-top);
+    }
+
+    .glass-btn:active { transform: scale(0.97); }
+
+    .glass-btn.leaf-variant {
+      background: var(--glass-leaf-pill);
+      border-color: rgba(255, 255, 255, 0.72);
+      color: var(--text-on-leaf);
+      box-shadow:
+        0 12px 28px -6px var(--leaf-glow),
+        inset 0 2px 1px rgba(255, 255, 255, 0.78),
+        inset 0 -2px 4px rgba(8, 64, 34, 0.18);
+    }
+
+    .glass-btn.leaf-variant .control-label,
+    .glass-btn.leaf-variant .control-sub {
+      color: var(--text-on-leaf);
+      opacity: 0.96;
+    }
+
+    /* DRAGGABLE iOS 27 Liquid Glass Pill Switch */
+    .liquid-switch {
+      position: relative;
+      width: 66px;
+      height: 32px;
+      border-radius: 999px;
+      border: 1.2px solid var(--rim-subtle);
+      background: var(--track-off);
+      box-shadow:
+        inset 0 3px 8px rgba(8, 32, 18, 0.22),
+        inset 0 -1px 2px rgba(255, 255, 255, 0.45),
+        0 1px 0 var(--spec-top);
+      cursor: grab;
+      flex-shrink: 0;
+      touch-action: none;
+      transition: background 0.26s ease, box-shadow 0.26s ease;
+    }
+
+    .liquid-switch:active { cursor: grabbing; }
+
+    .liquid-switch.on {
+      background: linear-gradient(135deg, rgba(24, 189, 103, 0.84), rgba(73, 234, 149, 0.90));
+      border-color: rgba(255, 255, 255, 0.65);
+      box-shadow:
+        inset 0 2px 5px rgba(8, 60, 32, 0.24),
+        0 0 18px var(--leaf-glow);
+    }
+
+    .liquid-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 34px;
+      height: 26px;
+      border-radius: 999px;
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.90) 0%, rgba(255, 255, 255, 0.45) 52%, rgba(255, 255, 255, 0.78) 100%);
+      backdrop-filter: blur(4px) saturate(210%) brightness(1.08);
+      -webkit-backdrop-filter: blur(4px) saturate(210%) brightness(1.08);
+      border: 1.4px solid rgba(255, 255, 255, 0.96);
+      box-shadow:
+        0 5px 12px rgba(0, 0, 0, 0.22),
+        0 1px 3px rgba(0, 0, 0, 0.14),
+        inset 0 2px 2px rgba(255, 255, 255, 1),
+        inset 0 -2px 3px rgba(14, 48, 30, 0.10);
+      pointer-events: none;
+      transition: transform 0.30s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .liquid-thumb.dragging {
+      transition: background 0.12s ease, box-shadow 0.12s ease;
+      background: radial-gradient(circle at 38% 30%, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.08) 58%, rgba(255, 255, 255, 0.36) 100%);
+      backdrop-filter: blur(1.5px) saturate(260%) brightness(1.24) contrast(1.12);
+      -webkit-backdrop-filter: blur(1.5px) saturate(260%) brightness(1.24) contrast(1.12);
+      border-color: rgba(255, 255, 255, 1);
+      box-shadow:
+        0 10px 24px rgba(0, 0, 0, 0.26),
+        0 0 18px var(--leaf-glow),
+        inset 0 2.5px 3px rgba(255, 255, 255, 1),
+        inset 0 -2px 4px rgba(60, 224, 136, 0.32);
+    }
+
+    .liquid-thumb::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 6px;
+      right: 6px;
+      height: 7px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0));
+    }
+
+    /* Custom iOS 27 Liquid Glass Slider */
+    .slider-row {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .slider-val {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--leaf-deep);
+      background: var(--leaf-soft);
+      border: 1px solid var(--rim-accent);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    .liquid-slider-track {
+      position: relative;
+      height: 12px;
+      border-radius: 999px;
+      background: var(--track-off);
+      border: 1px solid var(--rim-subtle);
+      box-shadow:
+        inset 0 2px 6px rgba(8, 32, 18, 0.20),
+        0 1px 0 var(--spec-top);
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .liquid-slider-track:active { cursor: grabbing; }
+
+    .liquid-slider-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 40%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(24, 189, 103, 0.78), rgba(73, 234, 149, 0.94));
+      box-shadow:
+        0 0 14px var(--leaf-glow),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.72);
+      pointer-events: none;
+    }
+
+    .liquid-slider-ticks {
+      position: absolute;
+      inset: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .liquid-slider-ticks span {
+      width: 3px;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    .liquid-slider-thumb {
+      position: absolute;
+      top: 50%;
+      left: 40%;
+      width: 36px;
+      height: 22px;
+      transform: translate(-50%, -50%) scale(1);
+      border-radius: 999px;
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.50) 55%, rgba(255, 255, 255, 0.80) 100%);
+      backdrop-filter: blur(4px) saturate(210%);
+      -webkit-backdrop-filter: blur(4px) saturate(210%);
+      border: 1.5px solid rgba(255, 255, 255, 0.98);
+      box-shadow:
+        0 5px 14px rgba(0, 0, 0, 0.22),
+        0 0 10px var(--leaf-glow),
+        inset 0 2px 2px rgba(255, 255, 255, 1);
+      pointer-events: none;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .liquid-slider-thumb::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 6px;
+      right: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), transparent);
+    }
+
+    .liquid-slider-thumb.dragging {
+      transform: translate(-50%, -50%) scale(1.38, 1.34);
+      background: radial-gradient(circle at 38% 30%, rgba(255, 255, 255, 0.54) 0%, rgba(255, 255, 255, 0.06) 58%, rgba(255, 255, 255, 0.34) 100%);
+      backdrop-filter: blur(1px) saturate(270%) brightness(1.25) contrast(1.14);
+      -webkit-backdrop-filter: blur(1px) saturate(270%) brightness(1.25) contrast(1.14);
+      box-shadow:
+        0 12px 28px rgba(0, 0, 0, 0.28),
+        0 0 20px var(--leaf-glow),
+        inset 0 2.5px 3px rgba(255, 255, 255, 1),
+        inset 0 -2px 5px rgba(60, 224, 136, 0.36);
+    }
+
+    .slider-input {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--track-off);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.16);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .slider-input::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 24px;
+      height: 18px;
+      border-radius: 999px;
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.45));
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22), 0 0 12px var(--leaf-glow);
+    }
+
+    /* Elevated Floating Dropdown (Strong Z-Depth Popover + Sliding Glass Lens) */
+    .dropdown-wrap {
+      position: relative;
+      z-index: 10;
+    }
+
+    .dropdown-wrap.open { z-index: 60; }
+
+    .dropdown-trigger {
+      width: 100%;
+      cursor: pointer;
+    }
+
+    .dropdown-val {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--leaf-deep);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dropdown-chevron {
+      display: inline-block;
+      transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .dropdown-wrap.open .dropdown-chevron { transform: rotate(180deg); }
+
+    .dropdown-popover {
+      position: absolute;
+      top: calc(100% + 9px);
+      left: 0;
+      right: 0;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 8px;
+      border-radius: 22px;
+      background: var(--glass-popover);
+      border: 1.6px solid var(--rim-subtle);
+      backdrop-filter: blur(34px) saturate(260%) brightness(1.06);
+      -webkit-backdrop-filter: blur(34px) saturate(260%) brightness(1.06);
+      box-shadow:
+        var(--shadow-float),
+        0 0 0 1px rgba(255, 255, 255, 0.42),
+        inset 0 2px 1.5px var(--spec-top),
+        inset 0 -2px 4px var(--inner-shadow);
+      opacity: 0;
+      transform: translateY(-10px) scale(0.95);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .dropdown-wrap.open .dropdown-popover {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .dropdown-hover-lens {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      height: 36px;
+      border-radius: 13px;
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.32));
+      border: 1px solid rgba(255, 255, 255, 0.90);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.10), inset 0 1.5px 1px rgba(255, 255, 255, 0.95);
+      pointer-events: none;
+      opacity: 0;
+      transition: transform 0.22s cubic-bezier(0.34, 1.4, 0.64, 1), opacity 0.16s ease;
+      z-index: 1;
+    }
+
+    html[data-theme="dark"] .dropdown-hover-lens {
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.08));
+      border-color: rgba(255, 255, 255, 0.30);
+    }
+
+    .dropdown-opt {
+      position: relative;
+      z-index: 2;
+      height: 36px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      border-radius: 13px;
+      padding: 0 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: color 0.16s ease;
+    }
+
+    .dropdown-opt:hover { color: var(--text-primary); }
+
+    .dropdown-opt.selected {
+      background: var(--glass-leaf-pill);
+      border-color: rgba(255, 255, 255, 0.68);
+      color: var(--text-on-leaf);
+      box-shadow: 0 8px 18px -4px var(--leaf-glow), inset 0 1.5px 1px rgba(255, 255, 255, 0.72);
+    }
+
+    /* Circular Rotating Color Wheel Picker */
+    .color-picker-wrap {
+      position: relative;
+      z-index: 9;
+    }
+
+    .color-picker-wrap.open { z-index: 55; }
+
+    .color-trigger-btn {
+      width: 100%;
+      cursor: pointer;
+    }
+
+    .color-orb-preview {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18), inset 0 2px 3px rgba(255, 255, 255, 0.65);
+    }
+
+    .color-popover {
+      margin-top: 8px;
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      padding: 16px;
+      border-radius: 22px;
+      background: var(--glass-popover);
+      border: 1.5px solid var(--rim-subtle);
+      backdrop-filter: blur(28px) saturate(230%);
+      -webkit-backdrop-filter: blur(28px) saturate(230%);
+      box-shadow: var(--shadow-float), inset 0 2px 1px var(--spec-top);
+      animation: pageFade 0.22s ease;
+    }
+
+    .color-picker-wrap.open .color-popover { display: flex; }
+
+    .wheel-stage {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .wheel-container {
+      position: relative;
+      width: 176px;
+      height: 176px;
+      flex-shrink: 0;
+      margin: 0 auto;
+    }
+
+    .hue-ring-rotor {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: conic-gradient(
+        from 0deg,
+        #ff3b5c, #ff9f1c, #ffe63b, #28e078, #1cd4ff, #4c6bff, #d64aff, #ff3b5c
+      );
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 17px), #000 calc(100% - 16px));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 17px), #000 calc(100% - 16px));
+      cursor: grab;
+      touch-action: none;
+      box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.18);
+    }
+
+    .hue-ring-knob {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 2.5px solid #ffffff;
+      background: rgba(255, 255, 255, 0.35);
+      backdrop-filter: blur(6px);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.30), inset 0 1px 2px #fff;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .wheel-canvas-wrap {
+      position: absolute;
+      inset: 22px;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16), inset 0 2px 4px rgba(255, 255, 255, 0.55);
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    #colorWheelCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .wheel-loupe {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.34), inset 0 1px 2px rgba(255, 255, 255, 0.8);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .color-side-controls {
+      flex: 1;
+      min-width: 160px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mix-swatch-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: var(--glass-pill);
+      border: 1px solid var(--rim-subtle);
+      box-shadow: inset 0 1px 0 var(--spec-top);
+    }
+
+    .mix-orb-big {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.20), inset 0 3px 5px rgba(255, 255, 255, 0.72);
+      flex-shrink: 0;
+    }
+
+    .swatch-presets {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .preset-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.16);
+      transition: transform 0.16s ease;
+    }
+
+    .preset-dot:hover { transform: scale(1.18); }
+
+    /* TextBox */
+    .textbox-row {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+    }
+
+    .glass-input {
+      width: 100%;
+      border: 1.2px solid var(--rim-subtle);
+      background: var(--glass-trough);
+      color: var(--text-primary);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      font-weight: 550;
+      outline: none;
+      user-select: text;
+      box-shadow: inset 0 2px 5px var(--inner-shadow);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .glass-input:focus {
+      border-color: var(--leaf);
+      box-shadow: 0 0 0 3px var(--leaf-soft), inset 0 1px 3px var(--inner-shadow);
+    }
+
+    /* Separator */
+    .glass-separator {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 2px 0;
+    }
+
+    .glass-separator::before,
+    .glass-separator::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--separator), transparent);
+    }
+
+    .glass-separator span {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-weight: 650;
+      letter-spacing: 0.03em;
+    }
+
+    .glass-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      padding: 2px 4px;
+    }
+
+    .glass-label.leaf { color: var(--leaf-deep); font-weight: 700; }
+
+    .json-preview {
+      width: 100%;
+      min-height: 130px;
+      max-height: 170px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      background: var(--glass-trough);
+      border: 1px solid var(--rim-subtle);
+      border-radius: 14px;
+      padding: 10px;
+      color: var(--text-secondary);
+      user-select: text;
+      outline: none;
+    }
+
+    .json-preview:focus {
+      border-color: var(--leaf);
+    }
+
+    .slot-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .slot-pill {
+      padding: 6px 12px;
+      font-size: 11.5px;
+    }
+
+    .slot-pill.active-slot {
+      background: var(--glass-leaf-pill);
+      color: var(--text-on-leaf);
+      border-color: rgba(255, 255, 255, 0.85);
+    }
+
+    /* Notification Stack */
+    .notify-stack {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: min(344px, calc(100vw - 40px));
+      pointer-events: none;
+    }
+
+    .notify-card {
+      pointer-events: auto;
+      position: relative;
+      background: var(--glass-popover);
+      backdrop-filter: blur(26px) saturate(230%);
+      -webkit-backdrop-filter: blur(26px) saturate(230%);
+      border: 1.5px solid var(--rim-subtle);
+      border-radius: 22px;
+      padding: 13px 15px 15px;
+      box-shadow: var(--shadow-float), inset 0 1.5px 1px var(--spec-top);
+      animation: toastIn 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(32px) scale(0.95); }
+      to { opacity: 1; transform: translateX(0) scale(1); }
+    }
+
+    .notify-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .notify-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 750;
+    }
+
+    .notify-orb {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--leaf);
+      box-shadow: 0 0 10px var(--leaf-glow);
+    }
+
+    .notify-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--leaf-deep);
+      background: var(--leaf-soft);
+      border-radius: 999px;
+      padding: 2px 9px;
+    }
+
+    .notify-close {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 16px;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .notify-heading {
+      margin-top: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--leaf-deep);
+    }
+
+    .notify-msg {
+      margin-top: 3px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .notify-footer {
+      margin-top: 6px;
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .notify-progress {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 3px;
+      width: 100%;
+      background: linear-gradient(90deg, var(--leaf), var(--leaf-bright));
+      transform-origin: left;
+      animation: toastProgress 4.5s linear forwards;
+    }
+
+    @keyframes toastProgress {
+      from { transform: scaleX(1); }
+      to { transform: scaleX(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="scene-backdrop">
+    <div class="scene-orb orb-emerald"></div>
+    <div class="scene-orb orb-mint"></div>
+    <div class="ribbon-prism"></div>
+    <div class="orb-highlight"></div>
+  </div>
+
+  <div class="miki-window" id="mikiWindow">
+    <div class="window-glare"></div>
+
+    <div class="window-header" id="dragHandle">
+      <div class="brand">
+        <div class="leaf-emblem" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A4.49 4.49 0 0 0 8 20C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8Z"/></svg>
+        </div>
+        <div>
+          <div class="brand-title">MiKiLib · Liquid Glass Tester</div>
+          <div class="brand-sub">iOS 27 Glass · Motion-Reactive Tab · Standalone SaveSettings</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="liquid-pill" id="simMotionBtn" type="button" title="Mô phỏng nhân vật/camera di chuyển trong game">Game Motion: OFF</button>
+        <button class="liquid-pill leaf-tint" id="themeToggleBtn" type="button">Light Glass</button>
+        <button class="liquid-pill icon-circle" id="minimizeBtn" type="button" title="Collapse">–</button>
+      </div>
+    </div>
+
+    <div class="window-body" id="windowBody">
+      <aside class="sidebar" id="tabSidebar">
+        <div class="sidebar-shimmer" id="sidebarShimmer"></div>
+        <div class="tab-list" id="tabList">
+          <div class="tab-slider-pill" id="tabSliderPill"></div>
+          <button class="tab-btn active" data-tab="components" type="button"><span class="tab-dot"></span>Components</button>
+          <button class="tab-btn" data-tab="inputs" type="button"><span class="tab-dot"></span>Controls & Inputs</button>
+          <button class="tab-btn" data-tab="settings" type="button"><span class="tab-dot"></span>SaveSettings</button>
+        </div>
+        <div class="sidebar-footer">
+          <div>
+            <strong>Tab Caustic Light</strong><br />
+            Nhấp nháy theo chuyển động
+          </div>
+          <div class="motion-meter" title="Cường độ ánh sáng phản ứng">
+            <div class="motion-meter-fill" id="motionMeterFill"></div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="pages">
+        <!-- TAB 1 -->
+        <section class="tab-page active" id="tab-components">
+          <div class="section-card">
+            <div class="section-title">Liquid Glass Components</div>
+            <div class="section-desc">Kéo giữ viên kính ở Switch & Slider để xem hiệu ứng thấu kính trong suốt khúc xạ</div>
+
+            <div class="glass-label leaf">Transparent · Organic · Fluid · Minimal</div>
+
+            <div class="control-row">
+              <div>
+                <div class="control-label">Enable Feature</div>
+                <div class="control-sub">Kéo trượt viên kính lỏng (hoặc chạm để bật/tắt)</div>
+              </div>
+              <div class="liquid-switch on" id="swEnable" role="switch" aria-checked="true" tabindex="0">
+                <div class="liquid-thumb" id="swThumb"></div>
+              </div>
+            </div>
+
+            <button class="glass-btn" id="btnGlass" type="button">
+              <div>
+                <div class="control-label">Glass Button</div>
+                <div class="control-sub">Soft reflection · Rounded corners</div>
+              </div>
+              <span style="color: var(--leaf); font-size: 18px; font-weight: 700;">›</span>
+            </button>
+
+            <button class="glass-btn leaf-variant" id="btnNotify" type="button">
+              <div>
+                <div class="control-label">Trigger Liquid Glass Notification</div>
+                <div class="control-sub">Xem thông báo kính lỏng nổi</div>
+              </div>
+              <span style="font-size: 18px; font-weight: 700;">✦</span>
+            </button>
+          </div>
+
+          <div class="section-card">
+            <div class="section-title">Liquid Slider & Circular Color Mixer</div>
+
+            <div class="control-row slider-row">
+              <div class="slider-top">
+                <span class="control-label">Glass Refraction Blur</span>
+                <span class="slider-val" id="blurVal">20px</span>
+              </div>
+              <div class="liquid-slider-track" id="blurSliderTrack" role="slider" aria-valuemin="8" aria-valuemax="40" aria-valuenow="20" tabindex="0">
+                <div class="liquid-slider-fill" id="blurSliderFill"></div>
+                <div class="liquid-slider-ticks"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+                <div class="liquid-slider-thumb" id="blurSliderThumb"></div>
+              </div>
+            </div>
+
+            <!-- Custom Rotating Circular Color Wheel Picker -->
+            <div class="color-picker-wrap" id="colorPickerWrap">
+              <button class="control-row color-trigger-btn" id="colorTriggerBtn" type="button">
+                <div>
+                  <div class="control-label">Leaf Tint Color Wheel</div>
+                  <div class="control-sub">Xoay vòng tròn màu để tự mix màu kính lá</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <span style="font-family:ui-monospace,monospace;font-size:11.5px;font-weight:700;color:var(--text-secondary);" id="colorHex">#18BD67</span>
+                  <span class="color-orb-preview" id="colorOrbPreview" style="background:#18bd67;"></span>
+                </div>
+              </button>
+
+              <div class="color-popover" id="colorPopover">
+                <div class="wheel-stage">
+                  <div class="wheel-container" id="wheelContainer">
+                    <div class="hue-ring-rotor" id="hueRingRotor"></div>
+                    <div class="hue-ring-knob" id="hueRingKnob"></div>
+                    <div class="wheel-canvas-wrap" id="wheelCanvasWrap">
+                      <canvas id="colorWheelCanvas" width="264" height="264"></canvas>
+                      <div class="wheel-loupe" id="wheelLoupe"></div>
+                    </div>
+                  </div>
+
+                  <div class="color-side-controls">
+                    <div class="mix-swatch-card">
+                      <div class="mix-orb-big" id="mixOrbBig" style="background:#18bd67;"></div>
+                      <div>
+                        <div style="font-size:12px;font-weight:700;">Mixed Glass Color</div>
+                        <div style="font-family:ui-monospace,monospace;font-size:11.5px;color:var(--text-muted);" id="mixRgbText">RGB(24, 189, 103)</div>
+                      </div>
+                    </div>
+
+                    <div class="control-row slider-row" style="padding:8px 11px;">
+                      <div class="slider-top">
+                        <span style="font-size:11.5px;font-weight:650;">Độ sáng (Luminance)</span>
+                        <span class="slider-val" id="lumVal">74%</span>
+                      </div>
+                      <input class="slider-input" id="slLum" type="range" min="15" max="100" value="74" />
+                    </div>
+
+                    <div class="swatch-presets">
+                      <button class="preset-dot" data-color="#18bd67" style="background:#18bd67;" type="button" title="Glass Leaf"></button>
+                      <button class="preset-dot" data-color="#22d3ee" style="background:#22d3ee;" type="button" title="Dew Cyan"></button>
+                      <button class="preset-dot" data-color="#60a5fa" style="background:#60a5fa;" type="button" title="Sky Glass"></button>
+                      <button class="preset-dot" data-color="#a78bfa" style="background:#a78bfa;" type="button" title="Prism Violet"></button>
+                      <button class="preset-dot" data-color="#f472b6" style="background:#f472b6;" type="button" title="Rose Quartz"></button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2 -->
+        <section class="tab-page" id="tab-inputs">
+          <div class="section-card">
+            <div class="section-title">Floating Dropdown, TextBox & Keybind</div>
+            <div class="section-desc">Thấu kính kính lỏng trượt theo từng mục · Menu nổi Z-layer</div>
+
+            <div class="dropdown-wrap" id="presetDropdown">
+              <button class="control-row dropdown-trigger" id="dropdownTrigger" type="button">
+                <span class="control-label">Surface Preset</span>
+                <span class="dropdown-val"><span id="dropdownText">Frosted Leaf</span> <span class="dropdown-chevron">▾</span></span>
+              </button>
+              <div class="dropdown-popover" id="dropdownPopover">
+                <div class="dropdown-hover-lens" id="dropdownHoverLens"></div>
+                <button class="dropdown-opt selected" data-val="Frosted Leaf" type="button">Frosted Leaf <span>✓</span></button>
+                <button class="dropdown-opt" data-val="Crystal Clear" type="button">Crystal Clear <span></span></button>
+                <button class="dropdown-opt" data-val="Dew Mist" type="button">Dew Mist <span></span></button>
+                <button class="dropdown-opt" data-val="Obsidian Glass" type="button">Obsidian Glass <span></span></button>
+              </div>
+            </div>
+
+            <div class="glass-separator"><span>Input & Keybind</span></div>
+
+            <div class="control-row textbox-row">
+              <span class="control-label">Profile TextBox</span>
+              <input class="glass-input" id="txtProfile" type="text" value="MiKi Studio" placeholder="Type profile name..." />
+            </div>
+
+            <div class="control-row">
+              <div>
+                <div class="control-label">Quick Toggle Keybind</div>
+                <div class="control-sub">Nhấn vào nút kính để đổi phím tắt</div>
+              </div>
+              <button class="liquid-pill leaf-tint" id="keybindBtn" type="button">Key: F</button>
+            </div>
+
+            <button class="glass-btn" id="btnSecondaryGlass" type="button">
+              <div>
+                <div class="control-label">Reset Visual Defaults</div>
+                <div class="control-sub">Khôi phục màu Glass Leaf mặc định</div>
+              </div>
+              <span style="color: var(--leaf); font-size: 16px; font-weight: 700;">↺</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- TAB 3: Standalone SaveSettings Tester -->
+        <section class="tab-page" id="tab-settings">
+          <div class="section-card">
+            <div class="section-title">SaveSettings Module (Multi-Slot & AutoSave)</div>
+            <div class="section-desc">Giả lập module MiKiLib_SaveSettings rời · Hỗ trợ nhiều slot và sửa trực tiếp JSON</div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+              <div class="slot-pills" id="slotPills">
+                <button class="liquid-pill slot-pill active-slot" data-slot="default" type="button">Slot: default</button>
+                <button class="liquid-pill slot-pill" data-slot="slot_1" type="button">Slot: slot_1</button>
+                <button class="liquid-pill slot-pill" data-slot="slot_2" type="button">Slot: slot_2</button>
+              </div>
+              <button class="liquid-pill" id="btnAutoSaveToggle" type="button">AutoSave: OFF</button>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;">
+              <button class="glass-btn leaf-variant" id="btnSave" type="button">
+                <div>
+                  <div class="control-label">Save()</div>
+                  <div class="control-sub">Lưu slot</div>
+                </div>
+              </button>
+              <button class="glass-btn" id="btnLoad" type="button">
+                <div>
+                  <div class="control-label">Load()</div>
+                  <div class="control-sub">Tải slot</div>
+                </div>
+              </button>
+              <button class="glass-btn" id="btnDeleteSlot" type="button">
+                <div>
+                  <div class="control-label">Delete()</div>
+                  <div class="control-sub">Xóa slot</div>
+                </div>
+              </button>
+            </div>
+
+            <div class="glass-separator"><span>Editable State JSON (Import / Export)</span></div>
+            <textarea class="json-preview" id="jsonPreview" spellcheck="false"></textarea>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <button class="glass-btn" id="btnImportJson" type="button">
+                <div>
+                  <div class="control-label">ImportSettings(JSON)</div>
+                  <div class="control-sub">Áp dụng JSON ở trên vào UI</div>
+                </div>
+              </button>
+              <button class="glass-btn" id="btnCopyJson" type="button">
+                <div>
+                  <div class="control-label">Copy Export JSON</div>
+                  <div class="control-sub">Sao chép cấu hình</div>
+                </div>
+              </button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="notify-stack" id="notifyStack"></div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    const state = {
+      Theme: "Light",
+      ActiveTab: "components",
+      Flags: {
+        EnableFeature: true,
+        GlassBlur: 20,
+        LeafTint: "#18bd67",
+        SurfacePreset: "Frosted Leaf",
+        ProfileLabel: "MiKi Studio",
+        QuickToggleKey: "F"
+      }
+    };
+
+    // Standalone SaveSettings Module Mirror (matches MiKiLib_SaveSettings.lua)
+    const SaveSettings = {
+      Prefix: "MiKiLib_Slot_",
+      CurrentSlot: "default",
+      AutoSave: false,
+      Save(slot = this.CurrentSlot) {
+        const json = JSON.stringify(state, null, 2);
+        localStorage.setItem(this.Prefix + slot, json);
+        return { ok: true, json };
+      },
+      Load(slot = this.CurrentSlot) {
+        const raw = localStorage.getItem(this.Prefix + slot);
+        if (!raw) return { ok: false, err: `Không tìm thấy dữ liệu ở slot '${slot}'.` };
+        return this.Import(raw);
+      },
+      Delete(slot = this.CurrentSlot) {
+        localStorage.removeItem(this.Prefix + slot);
+      },
+      Import(jsonStr) {
+        try {
+          const parsed = JSON.parse(jsonStr);
+          if (parsed.Theme) state.Theme = parsed.Theme;
+          if (parsed.ActiveTab) state.ActiveTab = parsed.ActiveTab;
+          if (parsed.Flags) Object.assign(state.Flags, parsed.Flags);
+          syncControlsFromState();
+          return { ok: true };
+        } catch (e) {
+          return { ok: false, err: "JSON không hợp lệ: " + e.message };
+        }
+      },
+      TriggerAutoSave() {
+        if (this.AutoSave) this.Save(this.CurrentSlot);
+      }
+    };
+
+    // Motion-reactive frosted tab bar light loop (simulates Roblox RunService.Heartbeat)
+    let motionEnergy = 0.15;
+    let simGameMotion = false;
+    let lastPointer = null;
+    let shimmerPhase = 0;
+
+    function pulseMotion(amount = 0.35) {
+      motionEnergy = Math.min(1, motionEnergy + amount);
+    }
+
+    window.addEventListener("pointermove", (e) => {
+      if (lastPointer) {
+        const dist = Math.hypot(e.clientX - lastPointer.x, e.clientY - lastPointer.y);
+        pulseMotion(Math.min(0.45, dist * 0.008));
+      }
+      lastPointer = { x: e.clientX, y: e.clientY };
+    });
+
+    function runMotionLoop() {
+      const dt = 1 / 60;
+      const gameSpeed = simGameMotion ? (0.55 + 0.45 * Math.abs(Math.sin(shimmerPhase * 0.7))) : 0;
+      motionEnergy = Math.max(0, motionEnergy - dt * 1.15);
+      const energy = Math.min(1, Math.max(gameSpeed, motionEnergy));
+
+      shimmerPhase += dt * (1.8 + energy * 8.5);
+      const sweep = 50 + Math.sin(shimmerPhase) * 50;
+      const sx = 50 + Math.cos(shimmerPhase * 0.9) * 42;
+      const sy = 50 + Math.sin(shimmerPhase * 1.2) * 42;
+      const flicker = 0.5 + 0.5 * Math.sin(shimmerPhase * 3.8) * Math.cos(shimmerPhase * 1.9);
+
+      const shimmerEl = $("sidebarShimmer");
+      const sidebarEl = $("tabSidebar");
+      if (shimmerEl && sidebarEl) {
+        shimmerEl.style.setProperty("--sweep-pos", `${sweep.toFixed(1)}%`);
+        shimmerEl.style.setProperty("--shimmer-x", `${sx.toFixed(1)}%`);
+        shimmerEl.style.setProperty("--shimmer-y", `${sy.toFixed(1)}%`);
+        shimmerEl.style.opacity = (0.24 + energy * (0.42 + flicker * 0.34)).toFixed(2);
+        sidebarEl.classList.toggle("motion-active", energy > 0.38);
+      }
+
+      const meter = $("motionMeterFill");
+      if (meter) {
+        meter.style.width = `${Math.round(10 + energy * 90)}%`;
+      }
+
+      requestAnimationFrame(runMotionLoop);
+    }
+    requestAnimationFrame(runMotionLoop);
+
+    $("simMotionBtn").addEventListener("click", () => {
+      simGameMotion = !simGameMotion;
+      $("simMotionBtn").textContent = simGameMotion ? "Game Motion: ON" : "Game Motion: OFF";
+      $("simMotionBtn").classList.toggle("leaf-tint", simGameMotion);
+      pulseMotion(0.6);
+    });
+
+    // HSV state for Circular Rotating Color Wheel
+    let wheelH = 148;
+    let wheelS = 0.87;
+    let wheelV = 0.74;
+
+    function hsvToRgb(h, s, v) {
+      const c = v * s;
+      const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+      const m = v - c;
+      let r = 0, g = 0, b = 0;
+      if (h < 60) { r = c; g = x; }
+      else if (h < 120) { r = x; g = c; }
+      else if (h < 180) { g = c; b = x; }
+      else if (h < 240) { g = x; b = c; }
+      else if (h < 300) { r = x; b = c; }
+      else { r = c; b = x; }
+      return {
+        r: Math.round((r + m) * 255),
+        g: Math.round((g + m) * 255),
+        b: Math.round((b + m) * 255)
+      };
+    }
+
+    function rgbToHsv(r, g, b) {
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      const d = max - min;
+      let h = 0;
+      if (d !== 0) {
+        if (max === r) h = ((g - b) / d) % 6;
+        else if (max === g) h = (b - r) / d + 2;
+        else h = (r - g) / d + 4;
+        h *= 60;
+        if (h < 0) h += 360;
+      }
+      const s = max === 0 ? 0 : d / max;
+      return { h, s, v: max };
+    }
+
+    function rgbToHex(r, g, b) {
+      return "#" + [r, g, b].map((x) => x.toString(16).padStart(2, "0")).join("").toUpperCase();
+    }
+
+    function hexToRgb(hex) {
+      const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+      return m ? { r: parseInt(m[1], 16), g: parseInt(m[2], 16), b: parseInt(m[3], 16) } : { r: 24, g: 189, b: 103 };
+    }
+
+    function drawColorWheel() {
+      const canvas = $("colorWheelCanvas");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height;
+      const cx = w / 2, cy = h / 2, rad = w / 2;
+      const img = ctx.createImageData(w, h);
+      const data = img.data;
+
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const dx = x - cx, dy = y - cy;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          const idx = (y * w + x) * 4;
+          if (dist <= rad) {
+            let deg = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
+            if (deg < 0) deg += 360;
+            const sat = Math.min(1, dist / rad);
+            const { r, g, b } = hsvToRgb(deg, sat, wheelV);
+            data[idx] = r;
+            data[idx + 1] = g;
+            data[idx + 2] = b;
+            data[idx + 3] = 255;
+          } else {
+            data[idx + 3] = 0;
+          }
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+    }
+
+    function updateColorUI() {
+      const { r, g, b } = hsvToRgb(wheelH, wheelS, wheelV);
+      const hex = rgbToHex(r, g, b);
+      state.Flags.LeafTint = hex;
+
+      document.documentElement.style.setProperty("--leaf", hex);
+      document.documentElement.style.setProperty("--leaf-bright", hex);
+      document.documentElement.style.setProperty("--leaf-deep", hex);
+      document.documentElement.style.setProperty("--leaf-glow", `rgba(${r}, ${g}, ${b}, 0.36)`);
+      document.documentElement.style.setProperty("--leaf-soft", `rgba(${r}, ${g}, ${b}, 0.16)`);
+
+      $("colorHex").textContent = hex;
+      $("colorOrbPreview").style.background = hex;
+      $("mixOrbBig").style.background = hex;
+      $("mixRgbText").textContent = `RGB(${r}, ${g}, ${b})`;
+      $("slLum").value = Math.round(wheelV * 100);
+      $("lumVal").textContent = `${Math.round(wheelV * 100)}%`;
+
+      const radAngle = ((wheelH - 90) * Math.PI) / 180;
+      const ringR = 79.5;
+      $("hueRingKnob").style.left = `${88 + Math.cos(radAngle) * ringR}px`;
+      $("hueRingKnob").style.top = `${88 + Math.sin(radAngle) * ringR}px`;
+
+      const discR = 66 * wheelS;
+      const wrapW = 132;
+      $("wheelLoupe").style.left = `${wrapW / 2 + Math.cos(radAngle) * discR}px`;
+      $("wheelLoupe").style.top = `${wrapW / 2 + Math.sin(radAngle) * discR}px`;
+      $("wheelLoupe").style.background = hex;
+
+      drawColorWheel();
+      refreshJsonPreview();
+      SaveSettings.TriggerAutoSave();
+    }
+
+    function setLeafHex(hex) {
+      const rgb = hexToRgb(hex);
+      const hsv = rgbToHsv(rgb.r, rgb.g, rgb.b);
+      wheelH = hsv.h;
+      wheelS = hsv.s;
+      wheelV = Math.max(0.15, hsv.v);
+      updateColorUI();
+    }
+
+    function notify({ title = "MiKiLib", badge = "Liquid Glass", heading, message, footer = "Glass Leaf · Smooth Animation · Light & Dark" }) {
+      const stack = $("notifyStack");
+      const card = document.createElement("div");
+      card.className = "notify-card";
+      card.innerHTML = `
+        <div class="notify-top">
+          <div class="notify-title-wrap"><span class="notify-orb"></span><span>${title}</span></div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="notify-badge">${badge}</span>
+            <button class="notify-close" type="button" aria-label="Close">×</button>
+          </div>
+        </div>
+        <div class="notify-heading">${heading}</div>
+        <div class="notify-msg">${message}</div>
+        <div class="notify-footer">${footer}</div>
+        <div class="notify-progress"></div>
+      `;
+      stack.appendChild(card);
+      const remove = () => {
+        card.style.opacity = "0";
+        card.style.transform = "translateX(24px)";
+        card.style.transition = "all 0.22s ease";
+        setTimeout(() => card.remove(), 220);
+      };
+      card.querySelector(".notify-close").addEventListener("click", remove);
+      setTimeout(remove, 4500);
+    }
+
+    function applyTheme(theme) {
+      state.Theme = theme === "Dark" ? "Dark" : "Light";
+      document.documentElement.setAttribute("data-theme", state.Theme.toLowerCase());
+      $("themeToggleBtn").textContent = state.Theme === "Dark" ? "Dark Glass" : "Light Glass";
+      refreshJsonPreview();
+    }
+
+    function selectTab(tabName) {
+      state.ActiveTab = tabName;
+      pulseMotion(0.45);
+      const btns = Array.from(document.querySelectorAll(".tab-btn"));
+      const idx = Math.max(0, btns.findIndex((b) => b.dataset.tab === tabName));
+      btns.forEach((btn) => btn.classList.toggle("active", btn.dataset.tab === tabName));
+      document.querySelectorAll(".tab-page").forEach((page) => {
+        page.classList.toggle("active", page.id === `tab-${tabName}`);
+      });
+      $("tabSliderPill").style.transform = `translateY(${idx * 46}px)`;
+      refreshJsonPreview();
+    }
+
+    function renderSwitchVisual(on, dragX = null) {
+      const sw = $("swEnable");
+      const thumb = $("swThumb");
+      sw.classList.toggle("on", !!on);
+      sw.setAttribute("aria-checked", String(!!on));
+      const maxTravel = 26;
+      if (dragX !== null) {
+        thumb.classList.add("dragging");
+        thumb.style.transform = `translateX(${dragX}px) scale(1.18, 1.12)`;
+      } else {
+        thumb.classList.remove("dragging");
+        thumb.style.transform = `translateX(${on ? maxTravel : 0}px)`;
+      }
+    }
+
+    function renderBlurSlider(val, isDragging = false) {
+      const min = 8, max = 40;
+      const clamped = Math.max(min, Math.min(max, Math.round(val)));
+      state.Flags.GlassBlur = clamped;
+      const pct = ((clamped - min) / (max - min)) * 100;
+
+      $("blurVal").textContent = `${clamped}px`;
+      $("blurSliderTrack").setAttribute("aria-valuenow", String(clamped));
+      $("blurSliderFill").style.width = `${pct}%`;
+      $("blurSliderThumb").style.left = `${pct}%`;
+      $("blurSliderThumb").classList.toggle("dragging", isDragging);
+
+      $("mikiWindow").style.backdropFilter = `blur(${clamped}px) saturate(230%) brightness(1.06)`;
+      $("mikiWindow").style.webkitBackdropFilter = `blur(${clamped}px) saturate(230%) brightness(1.06)`;
+      refreshJsonPreview();
+    }
+
+    function syncControlsFromState() {
+      applyTheme(state.Theme);
+      selectTab(state.ActiveTab);
+      renderSwitchVisual(state.Flags.EnableFeature);
+      renderBlurSlider(state.Flags.GlassBlur, false);
+      setLeafHex(state.Flags.LeafTint || "#18bd67");
+
+      $("dropdownText").textContent = state.Flags.SurfacePreset;
+      document.querySelectorAll(".dropdown-opt").forEach((opt) => {
+        const isSel = opt.dataset.val === state.Flags.SurfacePreset;
+        opt.classList.toggle("selected", isSel);
+        opt.querySelector("span").textContent = isSel ? "✓" : "";
+      });
+
+      $("txtProfile").value = state.Flags.ProfileLabel;
+      $("keybindBtn").textContent = `Key: ${state.Flags.QuickToggleKey}`;
+      refreshJsonPreview();
+    }
+
+    function refreshJsonPreview() {
+      if (document.activeElement !== $("jsonPreview")) {
+        $("jsonPreview").value = JSON.stringify(state, null, 2);
+      }
+    }
+
+    // Window cursor specular glare
+    $("mikiWindow").addEventListener("pointermove", (e) => {
+      const rect = $("mikiWindow").getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 100;
+      const y = ((e.clientY - rect.top) / rect.height) * 100;
+      $("mikiWindow").style.setProperty("--mx", `${x.toFixed(1)}%`);
+      $("mikiWindow").style.setProperty("--my", `${y.toFixed(1)}%`);
+    });
+
+    // Draggable + Clickable Liquid Glass Switch
+    (() => {
+      const sw = $("swEnable");
+      let dragging = false, moved = false, startX = 0, currentX = 26;
+      const maxTravel = 26;
+
+      sw.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        moved = false;
+        startX = e.clientX;
+        currentX = state.Flags.EnableFeature ? maxTravel : 0;
+        sw.setPointerCapture(e.pointerId);
+        renderSwitchVisual(state.Flags.EnableFeature, currentX);
+      });
+
+      sw.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        if (Math.abs(dx) > 2) moved = true;
+        const base = state.Flags.EnableFeature ? maxTravel : 0;
+        currentX = Math.max(0, Math.min(maxTravel, base + dx));
+        const ratio = currentX / maxTravel;
+        pulseMotion(0.22);
+        renderSwitchVisual(ratio >= 0.5, currentX);
+      });
+
+      const finish = () => {
+        if (!dragging) return;
+        dragging = false;
+        if (moved) {
+          state.Flags.EnableFeature = currentX >= maxTravel * 0.5;
+        } else {
+          state.Flags.EnableFeature = !state.Flags.EnableFeature;
+        }
+        pulseMotion(0.35);
+        renderSwitchVisual(state.Flags.EnableFeature, null);
+        refreshJsonPreview();
+        SaveSettings.TriggerAutoSave();
+      };
+
+      sw.addEventListener("pointerup", finish);
+      sw.addEventListener("pointercancel", finish);
+    })();
+
+    // Draggable Liquid Glass Lens Slider (Blur)
+    (() => {
+      const track = $("blurSliderTrack");
+      let dragging = false;
+
+      const updateFromClientX = (clientX, isDrag) => {
+        const rect = track.getBoundingClientRect();
+        if (rect.width <= 0) return;
+        const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        const val = 8 + ratio * (40 - 8);
+        pulseMotion(0.24);
+        renderBlurSlider(val, isDrag);
+      };
+
+      track.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        track.setPointerCapture(e.pointerId);
+        updateFromClientX(e.clientX, true);
+      });
+
+      track.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        updateFromClientX(e.clientX, true);
+      });
+
+      const endSlide = () => {
+        if (!dragging) return;
+        dragging = false;
+        renderBlurSlider(state.Flags.GlassBlur, false);
+        SaveSettings.TriggerAutoSave();
+      };
+
+      track.addEventListener("pointerup", endSlide);
+      track.addEventListener("pointercancel", endSlide);
+    })();
+
+    // Circular Color Wheel + Rotating Hue Ring interactions
+    (() => {
+      const ring = $("hueRingRotor");
+      const disc = $("wheelCanvasWrap");
+      const container = $("wheelContainer");
+      let mode = null;
+
+      const handleRing = (e) => {
+        const rect = container.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        let deg = (Math.atan2(e.clientY - cy, e.clientX - cx) * 180) / Math.PI + 90;
+        if (deg < 0) deg += 360;
+        wheelH = deg;
+        updateColorUI();
+      };
+
+      const handleDisc = (e) => {
+        const rect = disc.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = e.clientX - cx;
+        const dy = e.clientY - cy;
+        const rad = rect.width / 2;
+        let deg = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
+        if (deg < 0) deg += 360;
+        wheelH = deg;
+        wheelS = Math.min(1, Math.sqrt(dx * dx + dy * dy) / rad);
+        updateColorUI();
+      };
+
+      ring.addEventListener("pointerdown", (e) => {
+        mode = "ring";
+        ring.setPointerCapture(e.pointerId);
+        handleRing(e);
+      });
+      disc.addEventListener("pointerdown", (e) => {
+        mode = "disc";
+        disc.setPointerCapture(e.pointerId);
+        handleDisc(e);
+      });
+
+      window.addEventListener("pointermove", (e) => {
+        if (mode === "ring") handleRing(e);
+        else if (mode === "disc") handleDisc(e);
+      });
+      window.addEventListener("pointerup", () => { mode = null; });
+    })();
+
+    $("colorTriggerBtn").addEventListener("click", () => {
+      $("colorPickerWrap").classList.toggle("open");
+    });
+
+    $("slLum").addEventListener("input", (e) => {
+      wheelV = Number(e.target.value) / 100;
+      updateColorUI();
+    });
+
+    document.querySelectorAll(".preset-dot").forEach((dot) => {
+      dot.addEventListener("click", () => setLeafHex(dot.dataset.color));
+    });
+
+    $("themeToggleBtn").addEventListener("click", () => {
+      applyTheme(state.Theme === "Light" ? "Dark" : "Light");
+      SaveSettings.TriggerAutoSave();
+    });
+
+    $("minimizeBtn").addEventListener("click", () => {
+      const body = $("windowBody");
+      const collapsed = body.classList.toggle("collapsed");
+      $("minimizeBtn").textContent = collapsed ? "+" : "–";
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectTab(btn.dataset.tab);
+        SaveSettings.TriggerAutoSave();
+      });
+    });
+
+    $("btnGlass").addEventListener("click", () => {
+      pulseMotion(0.3);
+      notify({
+        heading: "Glass Button Clicked",
+        message: `Soft reflection · Feature is ${state.Flags.EnableFeature ? "ON" : "OFF"}.`
+      });
+    });
+
+    $("btnNotify").addEventListener("click", () => {
+      pulseMotion(0.35);
+      notify({
+        heading: "Welcome to MiKiLib",
+        message: "Liquid Glass interface initialized successfully."
+      });
+    });
+
+    $("btnSecondaryGlass").addEventListener("click", () => {
+      setLeafHex("#18bd67");
+      notify({
+        badge: "Reset",
+        heading: "Leaf Accent Restored",
+        message: "Restored default Glass Leaf emerald accent (#18BD67)."
+      });
+    });
+
+    // Floating Dropdown + Sliding Glass Hover Lens
+    (() => {
+      const wrap = $("presetDropdown");
+      const lens = $("dropdownHoverLens");
+      const opts = Array.from(document.querySelectorAll(".dropdown-opt"));
+
+      $("dropdownTrigger").addEventListener("click", (e) => {
+        e.stopPropagation();
+        pulseMotion(0.32);
+        wrap.classList.toggle("open");
+      });
+
+      opts.forEach((opt, idx) => {
+        opt.addEventListener("pointerenter", () => {
+          lens.style.opacity = "1";
+          lens.style.transform = `translateY(${idx * 40}px)`;
+        });
+        opt.addEventListener("click", () => {
+          state.Flags.SurfacePreset = opt.dataset.val;
+          wrap.classList.remove("open");
+          pulseMotion(0.32);
+          syncControlsFromState();
+          SaveSettings.TriggerAutoSave();
+        });
+      });
+
+      $("dropdownPopover").addEventListener("pointerleave", () => {
+        lens.style.opacity = "0";
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest("#presetDropdown")) {
+          wrap.classList.remove("open");
+        }
+      });
+    })();
+
+    $("txtProfile").addEventListener("input", (e) => {
+      state.Flags.ProfileLabel = e.target.value;
+      refreshJsonPreview();
+      SaveSettings.TriggerAutoSave();
+    });
+
+    let listeningKey = false;
+    $("keybindBtn").addEventListener("click", () => {
+      listeningKey = true;
+      $("keybindBtn").textContent = "Press key...";
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (listeningKey) {
+        e.preventDefault();
+        listeningKey = false;
+        const keyLabel = e.key.length === 1 ? e.key.toUpperCase() : e.key;
+        state.Flags.QuickToggleKey = keyLabel;
+        syncControlsFromState();
+        SaveSettings.TriggerAutoSave();
+        return;
+      }
+      const tag = document.activeElement && document.activeElement.tagName;
+      if (tag !== "INPUT" && tag !== "TEXTAREA" && e.key.toUpperCase() === state.Flags.QuickToggleKey.toUpperCase()) {
+        pulseMotion(0.4);
+        notify({
+          badge: "Keybind",
+          heading: `Key '${state.Flags.QuickToggleKey}' Triggered`,
+          message: "Quick Toggle Keybind executed cleanly."
+        });
+      }
+    });
+
+    // SaveSettings Multi-Slot & JSON Controls
+    document.querySelectorAll(".slot-pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        SaveSettings.CurrentSlot = pill.dataset.slot;
+        document.querySelectorAll(".slot-pill").forEach((p) => p.classList.toggle("active-slot", p === pill));
+      });
+    });
+
+    $("btnAutoSaveToggle").addEventListener("click", () => {
+      SaveSettings.AutoSave = !SaveSettings.AutoSave;
+      $("btnAutoSaveToggle").textContent = SaveSettings.AutoSave ? "AutoSave: ON" : "AutoSave: OFF";
+      $("btnAutoSaveToggle").classList.toggle("leaf-tint", SaveSettings.AutoSave);
+    });
+
+    $("btnSave").addEventListener("click", () => {
+      SaveSettings.Save();
+      refreshJsonPreview();
+      notify({
+        badge: "SaveSettings",
+        heading: `Đã lưu Slot '${SaveSettings.CurrentSlot}'`,
+        message: "Đã lưu Switch, Slider, TextBox, Dropdown, Keybind, Color Wheel, Tab & Theme."
+      });
+    });
+
+    $("btnLoad").addEventListener("click", () => {
+      const res = SaveSettings.Load();
+      notify({
+        badge: "LoadSettings",
+        heading: res.ok ? `Đã tải Slot '${SaveSettings.CurrentSlot}'` : "Chưa có dữ liệu",
+        message: res.ok ? "Đã khôi phục toàn bộ thông số UI." : res.err
+      });
+    });
+
+    $("btnDeleteSlot").addEventListener("click", () => {
+      SaveSettings.Delete();
+      notify({
+        badge: "DeleteSlot",
+        heading: `Đã xóa Slot '${SaveSettings.CurrentSlot}'`,
+        message: "Dữ liệu slot đã được xóa khỏi bộ nhớ."
+      });
+    });
+
+    $("btnImportJson").addEventListener("click", () => {
+      const res = SaveSettings.Import($("jsonPreview").value);
+      notify({
+        badge: "ImportSettings",
+        heading: res.ok ? "Đã nạp JSON thành công" : "Lỗi JSON",
+        message: res.ok ? "Giao diện đã cập nhật theo chuỗi JSON." : res.err
+      });
+    });
+
+    $("btnCopyJson").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText($("jsonPreview").value);
+        notify({
+          badge: "Export",
+          heading: "Đã sao chép JSON",
+          message: "Chuỗi JSON cấu hình đã nằm trong clipboard."
+        });
+      } catch {
+        $("jsonPreview").select();
+        document.execCommand("copy");
+      }
+    });
+
+    // Window drag
+    (() => {
+      const win = $("mikiWindow");
+      const handle = $("dragHandle");
+      let dragging = false, startX = 0, startY = 0, offsetX = 0, offsetY = 0;
+
+      handle.addEventListener("pointerdown", (e) => {
+        if (e.target.closest("button")) return;
+        dragging = true;
+        startX = e.clientX - offsetX;
+        startY = e.clientY - offsetY;
+        handle.setPointerCapture(e.pointerId);
+      });
+
+      handle.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        offsetX = e.clientX - startX;
+        offsetY = e.clientY - startY;
+        win.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
+        pulseMotion(0.15);
+      });
+
+      handle.addEventListener("pointerup", () => { dragging = false; });
+    })();
+
+    syncControlsFromState();
+    notify({
+      title: "MiKiLib",
+      badge: "Web Tester",
+      heading: "Trình kiểm thử đã sẵn sàng",
+      message: "Kéo thử Switch, Slider, Dropdown và bật Game Motion ở góc trên để xem ánh sáng thanh Tab.",
+      footer: "iOS 27 Liquid Glass · Live Preview"
+    });
+  </script>
+</body>
+</html>
