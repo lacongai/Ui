@@ -1453,8 +1453,17 @@ local function createControlRow(container, height, order)
         Airy = true,
     })
     applyDropShadow(row, 13, 3, false)
-    applyPadding(row, 6, 9, 6, 9)
-    return row
+
+    local content = create("Frame", {
+        Name = "Content",
+        Size = UDim2.new(1, 0, 1, 0),
+        BackgroundTransparency = 1,
+        ClipsDescendants = false,
+        ZIndex = 11,
+        Parent = row,
+    })
+    applyPadding(content, 6, 9, 6, 9)
+    return row, content
 end
 
 local function attachSectionMethods(target, container)
@@ -1496,7 +1505,15 @@ local function attachSectionMethods(target, container)
             Airy = true,
         })
         applyDropShadow(btn, 12, 3, false)
-        applyPadding(btn, 5, 9, 5, 9)
+
+        local btnContent = create("Frame", {
+            Name = "Content",
+            Size = UDim2.new(1, 0, 1, 0),
+            BackgroundTransparency = 1,
+            ZIndex = 11,
+            Parent = btn,
+        })
+        applyPadding(btnContent, 5, 9, 5, 9)
 
         local titleLbl = create("TextLabel", {
             BackgroundTransparency = 1,
@@ -1506,8 +1523,8 @@ local function attachSectionMethods(target, container)
             TextSize = 11,
             TextTruncate = Enum.TextTruncate.AtEnd,
             TextXAlignment = Enum.TextXAlignment.Left,
-            ZIndex = 10,
-            Parent = btn,
+            ZIndex = 11,
+            Parent = btnContent,
         })
         bindTheme(titleLbl, { TextColor3 = isLeaf and "TextOnLeaf" or "TextPrimary" })
 
@@ -1521,8 +1538,8 @@ local function attachSectionMethods(target, container)
                 TextSize = 9,
                 TextTruncate = Enum.TextTruncate.AtEnd,
                 TextXAlignment = Enum.TextXAlignment.Left,
-                ZIndex = 10,
-                Parent = btn,
+                ZIndex = 11,
+                Parent = btnContent,
             })
             bindTheme(descLbl, { TextColor3 = isLeaf and "TextOnLeaf" or "TextMuted" })
         end
@@ -1535,8 +1552,8 @@ local function attachSectionMethods(target, container)
             Font = Enum.Font.GothamBold,
             Text = opts.Icon or (isLeaf and "✦" or "›"),
             TextSize = 12,
-            ZIndex = 10,
-            Parent = btn,
+            ZIndex = 11,
+            Parent = btnContent,
         })
         bindTheme(iconLbl, { TextColor3 = isLeaf and "TextOnLeaf" or "LeafGreen" })
 
@@ -1573,15 +1590,15 @@ local function attachSectionMethods(target, container)
         local flag = opts.Flag
 
         local height = desc and 46 or 36
-        local row = createControlRow(container, height, getOrder())
+        local row, rowContent = createControlRow(container, height, getOrder())
 
         local clickZone = create("TextButton", {
             Size = UDim2.new(1, -50, 1, 0),
             BackgroundTransparency = 1,
             Text = "",
             AutoButtonColor = false,
-            ZIndex = 10,
-            Parent = row,
+            ZIndex = 11,
+            Parent = rowContent,
         })
 
         local titleLbl = create("TextLabel", {
@@ -1622,8 +1639,8 @@ local function attachSectionMethods(target, container)
             AutoButtonColor = false,
             BorderSizePixel = 0,
             ClipsDescendants = true,
-            ZIndex = 11,
-            Parent = row,
+            ZIndex = 12,
+            Parent = rowContent,
         })
         applyCorner(track, UDim.new(1, 0))
         local trackStroke = create("UIStroke", {
@@ -1798,13 +1815,13 @@ local function attachSectionMethods(target, container)
         local callback = opts.Callback
         local flag = opts.Flag
 
-        local row = createControlRow(container, 48, getOrder())
+        local row, rowContent = createControlRow(container, 48, getOrder())
 
         local topRow = create("Frame", {
             Size = UDim2.new(1, 0, 0, 15),
             BackgroundTransparency = 1,
-            ZIndex = 10,
-            Parent = row,
+            ZIndex = 11,
+            Parent = rowContent,
         })
 
         local titleLbl = create("TextLabel", {
@@ -1841,8 +1858,8 @@ local function attachSectionMethods(target, container)
             BackgroundTransparency = 1,
             Text = "",
             AutoButtonColor = false,
-            ZIndex = 11,
-            Parent = row,
+            ZIndex = 12,
+            Parent = rowContent,
         })
 
         local track = create("Frame", {
@@ -2012,7 +2029,15 @@ local function attachSectionMethods(target, container)
             Airy = true,
         })
         applyDropShadow(headerBtn, 12, 3, false)
-        applyPadding(headerBtn, 5, 9, 5, 9)
+
+        local headerContent = create("Frame", {
+            Name = "Content",
+            Size = UDim2.new(1, 0, 1, 0),
+            BackgroundTransparency = 1,
+            ZIndex = 19,
+            Parent = headerBtn,
+        })
+        applyPadding(headerContent, 5, 9, 5, 9)
 
         local titleLbl = create("TextLabel", {
             BackgroundTransparency = 1,
@@ -2022,8 +2047,8 @@ local function attachSectionMethods(target, container)
             TextSize = 11,
             TextTruncate = Enum.TextTruncate.AtEnd,
             TextXAlignment = Enum.TextXAlignment.Left,
-            ZIndex = 18,
-            Parent = headerBtn,
+            ZIndex = 19,
+            Parent = headerContent,
         })
         bindTheme(titleLbl, { TextColor3 = "TextPrimary" })
 
@@ -2037,8 +2062,8 @@ local function attachSectionMethods(target, container)
             TextSize = 10,
             TextTruncate = Enum.TextTruncate.AtEnd,
             TextXAlignment = Enum.TextXAlignment.Right,
-            ZIndex = 18,
-            Parent = headerBtn,
+            ZIndex = 19,
+            Parent = headerContent,
         })
         bindTheme(valueLbl, { TextColor3 = "LeafGreen" })
 
@@ -2050,8 +2075,8 @@ local function attachSectionMethods(target, container)
             Font = Enum.Font.GothamBold,
             Text = "▾",
             TextSize = 11,
-            ZIndex = 18,
-            Parent = headerBtn,
+            ZIndex = 19,
+            Parent = headerContent,
         })
         bindTheme(chevron, { TextColor3 = "TextSecondary" })
 
@@ -2263,7 +2288,7 @@ local function attachSectionMethods(target, container)
         local callback = opts.Callback
         local flag = opts.Flag
 
-        local row = createControlRow(container, 48, getOrder())
+        local row, rowContent = createControlRow(container, 48, getOrder())
 
         local titleLbl = create("TextLabel", {
             BackgroundTransparency = 1,
@@ -2273,8 +2298,8 @@ local function attachSectionMethods(target, container)
             TextSize = 10,
             TextTruncate = Enum.TextTruncate.AtEnd,
             TextXAlignment = Enum.TextXAlignment.Left,
-            ZIndex = 10,
-            Parent = row,
+            ZIndex = 11,
+            Parent = rowContent,
         })
         bindTheme(titleLbl, { TextColor3 = "TextSecondary" })
 
@@ -2282,8 +2307,8 @@ local function attachSectionMethods(target, container)
             Position = UDim2.new(0, 0, 0, 16),
             Size = UDim2.new(1, 0, 0, 21),
             ClipsDescendants = true,
-            ZIndex = 10,
-            Parent = row,
+            ZIndex = 11,
+            Parent = rowContent,
         })
         local inputStroke = applyGlassSurface(inputWrap, {
             BgKey = "SidebarBg",
@@ -2395,8 +2420,7 @@ local function attachSectionMethods(target, container)
         local title = opts.Title or "Note"
         local text = opts.Text or opts.Content or ""
 
-        local card = createControlRow(container, 44, getOrder())
-        card.AutomaticSize = Enum.AutomaticSize.Y
+        local card, cardContent = createControlRow(container, 44, getOrder())
 
         local tLbl = create("TextLabel", {
             BackgroundTransparency = 1,
@@ -2405,8 +2429,8 @@ local function attachSectionMethods(target, container)
             Text = title,
             TextSize = 10,
             TextXAlignment = Enum.TextXAlignment.Left,
-            ZIndex = 10,
-            Parent = card,
+            ZIndex = 11,
+            Parent = cardContent,
         })
         bindTheme(tLbl, { TextColor3 = "LeafGreen" })
 
@@ -2420,14 +2444,37 @@ local function attachSectionMethods(target, container)
             TextSize = 9,
             TextWrapped = true,
             TextXAlignment = Enum.TextXAlignment.Left,
-            ZIndex = 10,
-            Parent = card,
+            ZIndex = 11,
+            Parent = cardContent,
         })
         bindTheme(bLbl, { TextColor3 = "TextSecondary" })
 
+        local function syncParagraphHeight()
+            local textH = 16
+            if bLbl.TextBounds and bLbl.TextBounds.Y and bLbl.TextBounds.Y > 0 then
+                textH = math.max(textH, bLbl.TextBounds.Y)
+            end
+            if bLbl.AbsoluteSize and bLbl.AbsoluteSize.Y and bLbl.AbsoluteSize.Y > 0 then
+                textH = math.max(textH, bLbl.AbsoluteSize.Y)
+            end
+            card.Size = UDim2.new(1, 0, 0, math.max(44, 12 + 15 + textH))
+        end
+
+        if bLbl.GetPropertyChangedSignal then
+            bLbl:GetPropertyChangedSignal("AbsoluteSize"):Connect(syncParagraphHeight)
+            bLbl:GetPropertyChangedSignal("TextBounds"):Connect(syncParagraphHeight)
+        end
+        syncParagraphHeight()
+        if task and task.defer then
+            task.defer(syncParagraphHeight)
+        end
+
         return {
             Instance = card,
-            SetText = function(_, newText) bLbl.Text = tostring(newText or "") end,
+            SetText = function(_, newText)
+                bLbl.Text = tostring(newText or "")
+                syncParagraphHeight()
+            end,
         }
     end
 
@@ -2438,7 +2485,7 @@ local function attachSectionMethods(target, container)
         local text = opts.Text or "Status"
         local value = opts.Value or opts.Badge or "Active"
 
-        local row = createControlRow(container, 32, getOrder())
+        local row, rowContent = createControlRow(container, 32, getOrder())
         local lbl = create("TextLabel", {
             BackgroundTransparency = 1,
             Size = UDim2.new(0.65, 0, 1, 0),
@@ -2447,8 +2494,8 @@ local function attachSectionMethods(target, container)
             TextSize = 10,
             TextTruncate = Enum.TextTruncate.AtEnd,
             TextXAlignment = Enum.TextXAlignment.Left,
-            ZIndex = 10,
-            Parent = row,
+            ZIndex = 11,
+            Parent = rowContent,
         })
         bindTheme(lbl, { TextColor3 = "TextPrimary" })
 
@@ -2458,7 +2505,7 @@ local function attachSectionMethods(target, container)
             Size = UDim2.new(0, 68, 0, 18),
             BorderSizePixel = 0,
             ZIndex = 11,
-            Parent = row,
+            Parent = rowContent,
         })
         applyCorner(pill, UDim.new(1, 0))
         bindTheme(pill, {
@@ -2490,7 +2537,7 @@ local function attachSectionMethods(target, container)
         local text = opts.Text or opts.Name or "Progress"
         local ratio = clamp(tonumber(opts.Default or opts.Value or 0.5) or 0.5, 0, 1)
 
-        local row = createControlRow(container, 42, getOrder())
+        local row, rowContent = createControlRow(container, 42, getOrder())
         local lbl = create("TextLabel", {
             BackgroundTransparency = 1,
             Size = UDim2.new(0.75, 0, 0, 14),
@@ -2498,8 +2545,8 @@ local function attachSectionMethods(target, container)
             Text = text,
             TextSize = 10,
             TextXAlignment = Enum.TextXAlignment.Left,
-            ZIndex = 10,
-            Parent = row,
+            ZIndex = 11,
+            Parent = rowContent,
         })
         bindTheme(lbl, { TextColor3 = "TextPrimary" })
 
@@ -2512,8 +2559,8 @@ local function attachSectionMethods(target, container)
             Text = tostring(math.floor(ratio * 100 + 0.5)) .. "%",
             TextSize = 9,
             TextXAlignment = Enum.TextXAlignment.Right,
-            ZIndex = 10,
-            Parent = row,
+            ZIndex = 11,
+            Parent = rowContent,
         })
         bindTheme(pct, { TextColor3 = "LeafGreen" })
 
@@ -2521,8 +2568,8 @@ local function attachSectionMethods(target, container)
             Position = UDim2.new(0, 0, 0, 20),
             Size = UDim2.new(1, 0, 0, 7),
             BorderSizePixel = 0,
-            ZIndex = 10,
-            Parent = row,
+            ZIndex = 11,
+            Parent = rowContent,
         })
         applyCorner(track, UDim.new(1, 0))
         bindTheme(track, {
@@ -2613,7 +2660,7 @@ local function attachSectionMethods(target, container)
         local flag = opts.Flag
         local listening = false
 
-        local row = createControlRow(container, 35, getOrder())
+        local row, rowContent = createControlRow(container, 35, getOrder())
 
         local titleLbl = create("TextLabel", {
             BackgroundTransparency = 1,
@@ -2623,8 +2670,8 @@ local function attachSectionMethods(target, container)
             TextSize = 11,
             TextTruncate = Enum.TextTruncate.AtEnd,
             TextXAlignment = Enum.TextXAlignment.Left,
-            ZIndex = 10,
-            Parent = row,
+            ZIndex = 11,
+            Parent = rowContent,
         })
         bindTheme(titleLbl, { TextColor3 = "TextPrimary" })
 
@@ -2638,8 +2685,8 @@ local function attachSectionMethods(target, container)
             TextTruncate = Enum.TextTruncate.AtEnd,
             AutoButtonColor = false,
             ClipsDescendants = true,
-            ZIndex = 11,
-            Parent = row,
+            ZIndex = 12,
+            Parent = rowContent,
         })
         applyGlassSurface(keyPill, {
             BgKey = "LeafSoft",
@@ -2739,7 +2786,15 @@ local function attachSectionMethods(target, container)
             Airy = true,
         })
         applyDropShadow(headerBtn, 12, 3, false)
-        applyPadding(headerBtn, 5, 9, 5, 9)
+
+        local headerContent = create("Frame", {
+            Name = "Content",
+            Size = UDim2.new(1, 0, 1, 0),
+            BackgroundTransparency = 1,
+            ZIndex = 13,
+            Parent = headerBtn,
+        })
+        applyPadding(headerContent, 5, 9, 5, 9)
 
         local titleLbl = create("TextLabel", {
             BackgroundTransparency = 1,
@@ -2749,8 +2804,8 @@ local function attachSectionMethods(target, container)
             TextSize = 11,
             TextTruncate = Enum.TextTruncate.AtEnd,
             TextXAlignment = Enum.TextXAlignment.Left,
-            ZIndex = 11,
-            Parent = headerBtn,
+            ZIndex = 13,
+            Parent = headerContent,
         })
         bindTheme(titleLbl, { TextColor3 = "TextPrimary" })
 
@@ -2763,8 +2818,8 @@ local function attachSectionMethods(target, container)
             Text = colorToHex(currentColor),
             TextSize = 9,
             TextXAlignment = Enum.TextXAlignment.Right,
-            ZIndex = 11,
-            Parent = headerBtn,
+            ZIndex = 13,
+            Parent = headerContent,
         })
         bindTheme(hexLbl, { TextColor3 = "TextSecondary" })
 
@@ -2774,8 +2829,8 @@ local function attachSectionMethods(target, container)
             Size = UDim2.new(0, 17, 0, 17),
             BackgroundColor3 = currentColor,
             BorderSizePixel = 0,
-            ZIndex = 11,
-            Parent = headerBtn,
+            ZIndex = 13,
+            Parent = headerContent,
         })
         applyCorner(swatch, UDim.new(1, 0))
         local swatchStroke = create("UIStroke", {
@@ -3380,8 +3435,19 @@ function MiKiLib:CreateWindow(opts)
             t.Page.Visible = isActive
             if isActive then
                 t.Page.CanvasPosition = Vector2.new(0, 0)
+                if t._syncSections then
+                    t._syncSections()
+                end
                 if t._refreshCanvas then
                     t._refreshCanvas()
+                end
+                if task and task.defer then
+                    task.defer(function()
+                        if t.Page and t.Page.Parent and t.Page.Visible then
+                            if t._syncSections then t._syncSections() end
+                            if t._refreshCanvas then t._refreshCanvas() end
+                        end
+                    end)
                 end
             end
             if t._syncVisual then
@@ -3464,9 +3530,44 @@ function MiKiLib:CreateWindow(opts)
             Parent = page,
         })
 
+        local function computeChildrenHeight(holder, paddingY)
+            local total = 0
+            local count = 0
+            if holder and holder.GetChildren then
+                local ok, children = pcall(function() return holder:GetChildren() end)
+                if ok and type(children) == "table" then
+                    for _, ch in ipairs(children) do
+                        local isGui = false
+                        if ch.IsA then
+                            local okGui, res = pcall(function() return ch:IsA("GuiObject") end)
+                            isGui = okGui and res == true
+                        elseif ch.Size ~= nil then
+                            isGui = true
+                        end
+                        if isGui and ch.Visible ~= false and ch.Size and ch.Size.Y then
+                            local h = ch.Size.Y.Offset or 0
+                            if ch.AbsoluteSize and ch.AbsoluteSize.Y and ch.AbsoluteSize.Y > h then
+                                h = ch.AbsoluteSize.Y
+                            end
+                            total = total + h
+                            count = count + 1
+                        end
+                    end
+                end
+            end
+            if count > 1 then
+                total = total + (count - 1) * (paddingY or 0)
+            end
+            return total
+        end
+
         local function refreshPageCanvas()
             if pageLayout then
-                page.CanvasSize = UDim2.new(0, 0, 0, pageLayout.AbsoluteContentSize.Y + 22)
+                local contentH = pageLayout.AbsoluteContentSize and pageLayout.AbsoluteContentSize.Y or 0
+                if contentH <= 0 then
+                    contentH = computeChildrenHeight(page, 6)
+                end
+                page.CanvasSize = UDim2.new(0, 0, 0, contentH + 22)
             end
         end
         pageLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(refreshPageCanvas)
@@ -3478,6 +3579,23 @@ function MiKiLib:CreateWindow(opts)
             Sections = {},
             _refreshCanvas = refreshPageCanvas,
         }
+
+        function tabObj._syncSections()
+            for _, sec in ipairs(tabObj.Sections) do
+                if sec._syncHeight then
+                    sec._syncHeight()
+                end
+            end
+        end
+
+        if page.GetPropertyChangedSignal then
+            page:GetPropertyChangedSignal("Visible"):Connect(function()
+                if page.Visible then
+                    tabObj._syncSections()
+                    refreshPageCanvas()
+                end
+            end)
+        end
 
         function tabObj._syncVisual(isActive)
             local p = getPalette()
@@ -3505,9 +3623,9 @@ function MiKiLib:CreateWindow(opts)
 
             local secCard = create("Frame", {
                 Name = "Section_" .. secTitle,
-                Size = UDim2.new(1, 0, 0, 0),
-                AutomaticSize = Enum.AutomaticSize.Y,
+                Size = UDim2.new(1, 0, 0, secDesc and 44 or 33),
                 LayoutOrder = #self.Sections + 1,
+                ClipsDescendants = false,
                 ZIndex = 7,
                 Parent = page,
             })
@@ -3522,20 +3640,43 @@ function MiKiLib:CreateWindow(opts)
                 Airy = true,
             })
             applyDropShadow(secCard, 13, 3, false)
-            applyPadding(secCard, 7, 7, 7, 7)
+
+            local secBody = create("Frame", {
+                Name = "SectionContent",
+                Size = UDim2.new(1, 0, 1, 0),
+                BackgroundTransparency = 1,
+                ClipsDescendants = false,
+                ZIndex = 10,
+                Parent = secCard,
+            })
+            applyPadding(secBody, 7, 7, 7, 7)
             local secLayout = create("UIListLayout", {
                 SortOrder = Enum.SortOrder.LayoutOrder,
                 Padding = UDim.new(0, 5),
-                Parent = secCard,
+                Parent = secBody,
             })
-            secLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(refreshPageCanvas)
+
+            local function syncSectionHeight()
+                if not secCard or not secCard.Parent then return end
+                local contentH = secLayout.AbsoluteContentSize and secLayout.AbsoluteContentSize.Y or 0
+                if contentH <= 0 then
+                    contentH = computeChildrenHeight(secBody, 5)
+                end
+                secCard.Size = UDim2.new(1, 0, 0, math.max(secDesc and 26 or 15, contentH) + 14)
+                refreshPageCanvas()
+            end
+
+            secLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(syncSectionHeight)
+            if secBody.ChildAdded then
+                secBody.ChildAdded:Connect(syncSectionHeight)
+            end
 
             local headerBox = create("Frame", {
                 Size = UDim2.new(1, 0, 0, secDesc and 26 or 15),
                 BackgroundTransparency = 1,
                 LayoutOrder = 0,
-                ZIndex = 8,
-                Parent = secCard,
+                ZIndex = 10,
+                Parent = secBody,
             })
 
             local secHeaderLbl = create("TextLabel", {
@@ -3546,7 +3687,7 @@ function MiKiLib:CreateWindow(opts)
                 TextSize = 10,
                 TextTruncate = Enum.TextTruncate.AtEnd,
                 TextXAlignment = Enum.TextXAlignment.Left,
-                ZIndex = 8,
+                ZIndex = 10,
                 Parent = headerBox,
             })
             bindTheme(secHeaderLbl, { TextColor3 = "LeafGreen" })
@@ -3561,7 +3702,7 @@ function MiKiLib:CreateWindow(opts)
                     TextSize = 9,
                     TextTruncate = Enum.TextTruncate.AtEnd,
                     TextXAlignment = Enum.TextXAlignment.Left,
-                    ZIndex = 8,
+                    ZIndex = 10,
                     Parent = headerBox,
                 })
                 bindTheme(secDescLbl, { TextColor3 = "TextMuted" })
@@ -3570,10 +3711,11 @@ function MiKiLib:CreateWindow(opts)
             local sectionObj = {
                 Name = secTitle,
                 Instance = secCard,
+                _syncHeight = syncSectionHeight,
             }
-            attachSectionMethods(sectionObj, secCard)
+            attachSectionMethods(sectionObj, secBody)
             table.insert(self.Sections, sectionObj)
-            refreshPageCanvas()
+            syncSectionHeight()
             return sectionObj
         end
 
@@ -3801,9 +3943,20 @@ function MiKiLib:CreateWindow(opts)
                 mainFrame.Visible = true
             end
             for _, t in ipairs(windowObj.Tabs) do
+                if t._syncSections then
+                    t._syncSections()
+                end
                 if t._refreshCanvas then
                     t._refreshCanvas()
                 end
+            end
+            if task and task.defer then
+                task.defer(function()
+                    for _, t in ipairs(windowObj.Tabs) do
+                        if t._syncSections then t._syncSections() end
+                        if t._refreshCanvas then t._refreshCanvas() end
+                    end
+                end)
             end
             windowObj.IsReady = true
             if opts.OnLoaded then
