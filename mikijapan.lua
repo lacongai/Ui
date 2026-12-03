@@ -7,7 +7,7 @@
 local MiKiLib = {
     Name = "MiKiLib",
     Style = "iOS 27 Liquid Glass · Glass Leaf",
-    Version = "2.4.0",
+    Version = "2.3.0",
 
     _theme = "Light",
     _leafColor = Color3.fromRGB(24, 189, 103), -- #18BD67
@@ -23,17 +23,6 @@ local MiKiLib = {
     _notifyContainer = nil,
     _motionEnergy = 0.15,
     _simGameMotion = false,
-
-    Presets = {
-        LeafGreen = Color3.fromRGB(24, 189, 103),
-        AquaCyan = Color3.fromRGB(34, 211, 238),
-        OceanBlue = Color3.fromRGB(59, 130, 246),
-        RoyalViolet = Color3.fromRGB(168, 85, 247),
-        NeonRose = Color3.fromRGB(244, 63, 94),
-        SolarAmber = Color3.fromRGB(245, 158, 11),
-        SakuraPink = Color3.fromRGB(236, 72, 153),
-        MintTeal = Color3.fromRGB(20, 184, 166),
-    },
 
     _persistence = {
         OnSave = nil,
@@ -401,86 +390,183 @@ local function buildPalette(themeName, leafColor)
     local leaf = leafColor or Color3.fromRGB(24, 189, 103)
     local leafBright = brightenColor(leaf, 0.16)
     local leafDeep = darkenColor(leaf, 0.22)
-    local softTint = leaf:Lerp(themeName == "Dark" and Color3.fromRGB(28, 42, 36) or Color3.fromRGB(245, 252, 248), 0.72)
+
+    local themePresets = {
+        Emerald = {
+            WindowBg = Color3.fromRGB(14, 34, 24),
+            SidebarBg = Color3.fromRGB(16, 40, 28),
+            PanelBg = Color3.fromRGB(20, 48, 34),
+            ControlBg = Color3.fromRGB(28, 66, 46),
+            ControlHoverBg = Color3.fromRGB(36, 86, 60),
+            Accent = Color3.fromRGB(46, 224, 132),
+            SpecularEnd = Color3.fromRGB(18, 46, 32),
+            OverlayBg = Color3.fromRGB(18, 42, 30),
+        },
+        Ocean = {
+            WindowBg = Color3.fromRGB(14, 26, 42),
+            SidebarBg = Color3.fromRGB(16, 32, 50),
+            PanelBg = Color3.fromRGB(20, 38, 60),
+            ControlBg = Color3.fromRGB(28, 52, 80),
+            ControlHoverBg = Color3.fromRGB(38, 68, 102),
+            Accent = Color3.fromRGB(56, 189, 248),
+            SpecularEnd = Color3.fromRGB(20, 42, 68),
+            OverlayBg = Color3.fromRGB(18, 34, 54),
+        },
+        Sakura = {
+            WindowBg = Color3.fromRGB(42, 18, 32),
+            SidebarBg = Color3.fromRGB(48, 22, 38),
+            PanelBg = Color3.fromRGB(56, 26, 44),
+            ControlBg = Color3.fromRGB(72, 34, 56),
+            ControlHoverBg = Color3.fromRGB(92, 44, 72),
+            Accent = Color3.fromRGB(244, 114, 182),
+            SpecularEnd = Color3.fromRGB(64, 28, 48),
+            OverlayBg = Color3.fromRGB(48, 22, 36),
+        },
+        Sunset = {
+            WindowBg = Color3.fromRGB(42, 22, 16),
+            SidebarBg = Color3.fromRGB(48, 26, 18),
+            PanelBg = Color3.fromRGB(58, 32, 22),
+            ControlBg = Color3.fromRGB(74, 42, 28),
+            ControlHoverBg = Color3.fromRGB(94, 54, 36),
+            Accent = Color3.fromRGB(251, 146, 60),
+            SpecularEnd = Color3.fromRGB(68, 36, 22),
+            OverlayBg = Color3.fromRGB(50, 28, 20),
+        },
+        Cyber = {
+            WindowBg = Color3.fromRGB(22, 16, 44),
+            SidebarBg = Color3.fromRGB(26, 20, 52),
+            PanelBg = Color3.fromRGB(32, 24, 64),
+            ControlBg = Color3.fromRGB(44, 32, 84),
+            ControlHoverBg = Color3.fromRGB(58, 42, 108),
+            Accent = Color3.fromRGB(167, 139, 250),
+            SpecularEnd = Color3.fromRGB(36, 26, 72),
+            OverlayBg = Color3.fromRGB(28, 20, 56),
+        },
+    }
+
+    local preset = themePresets[themeName]
+    if preset then
+        local accent = leafColor or preset.Accent
+        local accentBright = brightenColor(accent, 0.16)
+        local accentDeep = darkenColor(accent, 0.22)
+        return {
+            Name = themeName,
+            WindowBg = preset.WindowBg,
+            WindowTransparency = 0.30,
+            SidebarBg = preset.SidebarBg,
+            SidebarTransparency = 0.38,
+            PanelBg = preset.PanelBg,
+            PanelTransparency = 0.42,
+            ControlBg = preset.ControlBg,
+            ControlTransparency = 0.44,
+            ControlHoverBg = preset.ControlHoverBg,
+            ControlHoverTransparency = 0.24,
+            GlassStroke = Color3.fromRGB(245, 250, 255),
+            GlassStrokeTransparency = 0.42,
+            AccentStroke = accentBright,
+            AccentStrokeTransparency = 0.28,
+            ShadowColor = Color3.fromRGB(0, 0, 0),
+            ShadowTransparency = 0.52,
+            SpecularStart = Color3.fromRGB(255, 255, 255),
+            SpecularEnd = preset.SpecularEnd,
+            CausticColor = accentBright,
+            LeafGreen = accent,
+            LeafGreenBright = accentBright,
+            LeafDeep = accentDeep,
+            LeafSoft = accent,
+            LeafSoftTransparency = 0.74,
+            TextPrimary = Color3.fromRGB(246, 250, 255),
+            TextSecondary = Color3.fromRGB(200, 214, 228),
+            TextMuted = Color3.fromRGB(142, 162, 180),
+            TextOnLeaf = Color3.fromRGB(255, 255, 255),
+            SwitchTrackOff = preset.ControlBg,
+            SwitchTrackOffTransparency = 0.34,
+            Droplet = Color3.fromRGB(255, 255, 255),
+            Separator = accentBright,
+            SeparatorTransparency = 0.62,
+            OverlayBg = preset.OverlayBg,
+            OverlayTransparency = 0.16,
+        }
+    end
 
     if themeName == "Dark" then
         return {
             Name = "Dark",
-            WindowBg = Color3.fromRGB(18, 28, 24):Lerp(leaf, 0.06),
+            WindowBg = Color3.fromRGB(18, 28, 24),
             WindowTransparency = 0.34,
-            SidebarBg = Color3.fromRGB(22, 34, 29):Lerp(leaf, 0.08),
+            SidebarBg = Color3.fromRGB(22, 34, 29),
             SidebarTransparency = 0.42,
-            PanelBg = Color3.fromRGB(28, 42, 36):Lerp(leaf, 0.07),
+            PanelBg = Color3.fromRGB(28, 42, 36),
             PanelTransparency = 0.46,
-            ControlBg = Color3.fromRGB(38, 56, 48):Lerp(leaf, 0.08),
-            ControlTransparency = 0.46,
-            ControlHoverBg = Color3.fromRGB(48, 72, 61):Lerp(leaf, 0.16),
-            ControlHoverTransparency = 0.24,
+            ControlBg = Color3.fromRGB(38, 56, 48),
+            ControlTransparency = 0.48,
+            ControlHoverBg = Color3.fromRGB(48, 72, 61),
+            ControlHoverTransparency = 0.28,
             GlassStroke = Color3.fromRGB(238, 255, 246),
-            GlassStrokeTransparency = 0.46,
+            GlassStrokeTransparency = 0.48,
             AccentStroke = leafBright,
-            AccentStrokeTransparency = 0.28,
+            AccentStrokeTransparency = 0.32,
             ShadowColor = Color3.fromRGB(0, 0, 0),
             ShadowTransparency = 0.56,
             SpecularStart = Color3.fromRGB(240, 255, 247),
-            SpecularEnd = leafDeep,
+            SpecularEnd = Color3.fromRGB(20, 34, 28),
             CausticColor = leafBright,
             LeafGreen = leaf,
             LeafGreenBright = leafBright,
             LeafDeep = leafDeep,
-            LeafSoft = softTint,
-            LeafSoftTransparency = 0.52,
+            LeafSoft = leaf,
+            LeafSoftTransparency = 0.76,
             TextPrimary = Color3.fromRGB(244, 252, 248),
             TextSecondary = Color3.fromRGB(189, 216, 202),
             TextMuted = Color3.fromRGB(130, 166, 148),
-            TextOnLeaf = Color3.fromRGB(248, 255, 252),
+            TextOnLeaf = Color3.fromRGB(237, 255, 245),
             SwitchTrackOff = Color3.fromRGB(48, 68, 58),
             SwitchTrackOffTransparency = 0.35,
             Droplet = Color3.fromRGB(252, 255, 254),
             Separator = Color3.fromRGB(130, 185, 155),
             SeparatorTransparency = 0.62,
-            OverlayBg = Color3.fromRGB(22, 34, 29):Lerp(leaf, 0.08),
-            OverlayTransparency = 0.18,
+            OverlayBg = Color3.fromRGB(22, 34, 29),
+            OverlayTransparency = 0.22,
         }
     end
 
     return {
         Name = "Light",
-        WindowBg = Color3.fromRGB(248, 254, 251):Lerp(leaf, 0.06),
+        WindowBg = Color3.fromRGB(248, 254, 251),
         WindowTransparency = 0.32,
-        SidebarBg = Color3.fromRGB(242, 252, 247):Lerp(leaf, 0.08),
+        SidebarBg = Color3.fromRGB(242, 252, 247),
         SidebarTransparency = 0.40,
-        PanelBg = Color3.fromRGB(255, 255, 255):Lerp(leaf, 0.05),
+        PanelBg = Color3.fromRGB(255, 255, 255),
         PanelTransparency = 0.44,
-        ControlBg = Color3.fromRGB(255, 255, 255):Lerp(leaf, 0.06),
-        ControlTransparency = 0.44,
-        ControlHoverBg = Color3.fromRGB(235, 253, 243):Lerp(leaf, 0.16),
-        ControlHoverTransparency = 0.22,
+        ControlBg = Color3.fromRGB(255, 255, 255),
+        ControlTransparency = 0.46,
+        ControlHoverBg = Color3.fromRGB(235, 253, 243),
+        ControlHoverTransparency = 0.24,
         GlassStroke = Color3.fromRGB(255, 255, 255),
         GlassStrokeTransparency = 0.18,
         AccentStroke = leafBright,
-        AccentStrokeTransparency = 0.22,
+        AccentStrokeTransparency = 0.25,
         ShadowColor = Color3.fromRGB(10, 38, 22),
-        ShadowTransparency = 0.80,
+        ShadowTransparency = 0.82,
         SpecularStart = Color3.fromRGB(255, 255, 255),
-        SpecularEnd = leaf:Lerp(Color3.fromRGB(205, 248, 224), 0.5),
+        SpecularEnd = Color3.fromRGB(205, 248, 224),
         CausticColor = leafBright,
         LeafGreen = leaf,
         LeafGreenBright = leafBright,
         LeafDeep = leafDeep,
-        LeafSoft = softTint,
-        LeafSoftTransparency = 0.48,
+        LeafSoft = leaf,
+        LeafSoftTransparency = 0.80,
         TextPrimary = Color3.fromRGB(11, 25, 18),
         TextSecondary = Color3.fromRGB(46, 73, 59),
         TextMuted = Color3.fromRGB(86, 115, 100),
-        TextOnLeaf = Color3.fromRGB(9, 28, 19),
+        TextOnLeaf = Color3.fromRGB(7, 40, 22),
         SwitchTrackOff = Color3.fromRGB(168, 198, 182),
         SwitchTrackOffTransparency = 0.34,
         Droplet = Color3.fromRGB(255, 255, 255),
         Separator = Color3.fromRGB(118, 168, 142),
         SeparatorTransparency = 0.56,
-        OverlayBg = Color3.fromRGB(252, 255, 254):Lerp(leaf, 0.07),
-        OverlayTransparency = 0.18,
+        OverlayBg = Color3.fromRGB(252, 255, 254),
+        OverlayTransparency = 0.20,
     }
 end
 
@@ -684,7 +770,7 @@ local function createLiquidLens(parent, radius, baseZ)
         Name = "LiquidGlassLens",
         Size = UDim2.new(1, 0, 1, 0),
         BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-        BackgroundTransparency = 0.54,
+        BackgroundTransparency = 0.62,
         BorderSizePixel = 0,
         ZIndex = baseZ or 9,
         Parent = parent,
@@ -695,9 +781,9 @@ local function createLiquidLens(parent, radius, baseZ)
         Rotation = 125,
         Offset = Vector2.new(-0.2, 0),
         Transparency = NumberSequence.new({
-            NumberSequenceKeypoint.new(0.00, 0.18),
-            NumberSequenceKeypoint.new(0.50, 0.36),
-            NumberSequenceKeypoint.new(1.00, 0.24),
+            NumberSequenceKeypoint.new(0.00, 0.25),
+            NumberSequenceKeypoint.new(0.50, 0.45),
+            NumberSequenceKeypoint.new(1.00, 0.30),
         }),
         Parent = lens,
     })
@@ -710,10 +796,10 @@ local function createLiquidLens(parent, radius, baseZ)
     end)
 
     local meniscus = create("Frame", {
-        Position = UDim2.new(0.12, 0, 0.08, 0),
-        Size = UDim2.new(0.76, 0, 0.28, 0),
+        Position = UDim2.new(0.14, 0, 0.10, 0),
+        Size = UDim2.new(0.72, 0, 0.24, 0),
         BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-        BackgroundTransparency = 0.16,
+        BackgroundTransparency = 0.22,
         BorderSizePixel = 0,
         ZIndex = (baseZ or 9) + 1,
         Parent = lens,
@@ -741,7 +827,7 @@ local function applyDropShadow(parent, radius, spread)
     bindTheme(nearShadow, {
         BackgroundColor3 = "ShadowColor",
         BackgroundTransparency = function(p)
-            return clamp((p.ShadowTransparency or 0.80) + 0.04, 0.15, 0.97)
+            return clamp((p.ShadowTransparency or 0.82) + 0.04, 0.15, 0.97)
         end,
     })
 
@@ -757,7 +843,7 @@ local function attachInteractiveGlass(btn, normalBgKey, normalTransKey, hoverBgK
         local bgColor = isHovered and p[hoverBgKey] or p[normalBgKey]
         local bgTrans = isHovered and p[hoverTransKey] or p[normalTransKey]
         if isPressed then
-            bgTrans = clamp((bgTrans or 0.35) - 0.12, 0.08, 0.95)
+            bgTrans = clamp((bgTrans or 0.35) - 0.10, 0.10, 0.95)
         end
         tween(btn, duration or 0.18, {
             BackgroundColor3 = bgColor,
@@ -916,8 +1002,18 @@ function MiKiLib:GetTheme()
     return self._theme
 end
 
+local VALID_THEMES = {
+    Light = true,
+    Dark = true,
+    Emerald = true,
+    Ocean = true,
+    Sakura = true,
+    Sunset = true,
+    Cyber = true,
+}
+
 function MiKiLib:SetTheme(themeName)
-    if themeName ~= "Light" and themeName ~= "Dark" then
+    if not VALID_THEMES[themeName] then
         return false
     end
     self._theme = themeName
@@ -1020,7 +1116,7 @@ function MiKiLib:ImportSettings(jsonStr, silent)
     if data.LeafHex then
         self:SetLeafColor(data.LeafHex)
     end
-    if data.Theme == "Light" or data.Theme == "Dark" then
+    if VALID_THEMES[data.Theme] then
         self:SetTheme(data.Theme)
     end
 
@@ -1391,8 +1487,8 @@ function MiKiLib:Notify(opts)
 end
 
 ---------------------------------------------------------------------
--- 7. Controls (Cố định chiều cao từng hàng, chống tràn viền,
---    kính lỏng kéo to & rõ hơn, slider chia | phần | tối đa 10)
+-- 7. Controls (Cố định chiều cao từng hàng để kéo không ảnh hưởng
+--    mục bên dưới, nút không tràn viền)
 ---------------------------------------------------------------------
 
 local function registerFlag(flag, api)
@@ -1405,7 +1501,7 @@ local function createControlRow(container, height, order)
     local h = height or 38
     local row = create("Frame", {
         Name = "ControlRow",
-        Size = UDim2.new(1, 0, 0, h),
+        Size = UDim2.new(1, -2, 0, h),
         LayoutOrder = order or 1,
         ClipsDescendants = true,
         ZIndex = 6,
@@ -1416,26 +1512,11 @@ local function createControlRow(container, height, order)
         TransKey = "ControlTransparency",
         StrokeKey = "GlassStroke",
         StrokeTransKey = "GlassStrokeTransparency",
-        StrokeThickness = 0.9,
+        StrokeThickness = 1.0,
         Radius = 13,
     })
     applyPadding(row, 6, 9, 6, 9)
     return row
-end
-
-local function countPipeSegmentsFromSecond(labelStr)
-    if type(labelStr) ~= "string" then
-        return 0
-    end
-    local pipeCount = 0
-    for _ in string.gmatch(labelStr, "|") do
-        pipeCount = pipeCount + 1
-    end
-    -- Tính từ cái | thứ 2 trở đi: 2 vạch -> 1 phần, 3 vạch -> 2 phần, ... tối đa 10 phần
-    if pipeCount >= 2 then
-        return clamp(pipeCount - 1, 1, 10)
-    end
-    return 0
 end
 
 local function attachSectionMethods(target, container)
@@ -1445,7 +1526,7 @@ local function attachSectionMethods(target, container)
         return nextOrder
     end
 
-    -- Button (Chống tràn viền + có chiều sâu)
+    -- Button
     function target:AddButton(opts)
         opts = opts or {}
         local text = opts.Text or opts.Name or "Glass Button"
@@ -1457,7 +1538,7 @@ local function attachSectionMethods(target, container)
         local height = desc and 46 or 35
         local btn = create("TextButton", {
             Name = "GlassButton_" .. text,
-            Size = UDim2.new(1, 0, 0, height),
+            Size = UDim2.new(1, -2, 0, height),
             LayoutOrder = getOrder(),
             Text = "",
             AutoButtonColor = false,
@@ -1468,17 +1549,29 @@ local function attachSectionMethods(target, container)
 
         applyGlassSurface(btn, {
             BgKey = isLeaf and "LeafGreen" or "ControlBg",
-            TransKey = isLeaf and function() return 0.22 end or "ControlTransparency",
+            TransKey = isLeaf and function() return 0.24 end or "ControlTransparency",
             StrokeKey = isLeaf and "LeafGreenBright" or "GlassStroke",
-            StrokeTransKey = isLeaf and function() return 0.18 end or "GlassStrokeTransparency",
-            StrokeThickness = 1.0,
+            StrokeTransKey = isLeaf and function() return 0.16 end or "GlassStrokeTransparency",
+            StrokeThickness = 1.1,
             Radius = 12,
         })
         applyPadding(btn, 5, 9, 5, 9)
 
+        -- Inner top glass depth rim
+        local btnDepthRim = create("Frame", {
+            Position = UDim2.new(0, 2, 0, -4),
+            Size = UDim2.new(1, -4, 0, 2),
+            BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+            BackgroundTransparency = 0.45,
+            BorderSizePixel = 0,
+            ZIndex = 7,
+            Parent = btn,
+        })
+        applyCorner(btnDepthRim, UDim.new(1, 0))
+
         local titleLbl = create("TextLabel", {
             BackgroundTransparency = 1,
-            Size = UDim2.new(1, -22, 0, desc and 14 or 24),
+            Size = UDim2.new(1, -20, 0, desc and 14 or 24),
             Font = Enum.Font.GothamSemibold,
             Text = text,
             TextSize = 11,
@@ -1493,7 +1586,7 @@ local function attachSectionMethods(target, container)
             local descLbl = create("TextLabel", {
                 BackgroundTransparency = 1,
                 Position = UDim2.new(0, 0, 0, 16),
-                Size = UDim2.new(1, -22, 0, 12),
+                Size = UDim2.new(1, -20, 0, 12),
                 Font = Enum.Font.Gotham,
                 Text = desc,
                 TextSize = 9,
@@ -1508,12 +1601,11 @@ local function attachSectionMethods(target, container)
         local iconLbl = create("TextLabel", {
             AnchorPoint = Vector2.new(1, 0.5),
             Position = UDim2.new(1, 0, 0.5, 0),
-            Size = UDim2.new(0, 16, 0, 16),
+            Size = UDim2.new(0, 14, 0, 14),
             BackgroundTransparency = 1,
             Font = Enum.Font.GothamBold,
             Text = opts.Icon or (isLeaf and "✦" or "›"),
             TextSize = 12,
-            TextTruncate = Enum.TextTruncate.AtEnd,
             ZIndex = 7,
             Parent = btn,
         })
@@ -1521,10 +1613,10 @@ local function attachSectionMethods(target, container)
 
         if isLeaf then
             btn.MouseEnter:Connect(function()
-                tween(btn, 0.18, { BackgroundTransparency = 0.10 })
+                tween(btn, 0.18, { BackgroundTransparency = 0.12 })
             end)
             btn.MouseLeave:Connect(function()
-                tween(btn, 0.22, { BackgroundTransparency = 0.22 })
+                tween(btn, 0.22, { BackgroundTransparency = 0.24 })
             end)
             btn.MouseButton1Click:Connect(function()
                 pulseMotion(0.25)
@@ -1542,7 +1634,7 @@ local function attachSectionMethods(target, container)
         return api
     end
 
-    -- Switch (Giữ nguyên hành vi & giao diện)
+    -- Switch (Cố định vị trí/chiều cao hàng, không đổi kích thước làm xô mục dưới)
     function target:AddSwitch(opts)
         opts = opts or {}
         local text = opts.Text or opts.Name or "Enable Feature"
@@ -1760,43 +1852,19 @@ local function attachSectionMethods(target, container)
         return api
     end
 
-    -- Slider (Kính lỏng khi kéo to hơn & rõ hơn + chia từng | phần | tối đa 10 từ cái | thứ 2)
+    -- Slider (Cố định chiều cao hàng, không đổi kích thước knob làm xô mục dưới)
     function target:AddSlider(opts)
         opts = opts or {}
         local text = opts.Text or opts.Name or "Glass Slider"
         local minVal = opts.Min or 0
         local maxVal = opts.Max or 100
+        local step = opts.Step or opts.Increment or 1
         local suffix = opts.Suffix or ""
+        local value = clamp(roundToStep(opts.Default or minVal, step), minVal, maxVal)
         local callback = opts.Callback
         local flag = opts.Flag
 
-        local pipeSegments = countPipeSegmentsFromSecond(text)
-        local rawSegments = tonumber(opts.Segments)
-        local segments = 0
-        if pipeSegments > 0 then
-            segments = pipeSegments
-        elseif rawSegments and rawSegments > 0 then
-            segments = clamp(math.floor(rawSegments), 1, 10)
-        end
-
-        local step = opts.Step or opts.Increment
-        if segments > 0 and not step then
-            step = (maxVal - minVal) / segments
-        elseif not step then
-            step = 1
-        end
-
-        local function snapValue(rawNum)
-            if segments > 0 and maxVal > minVal then
-                local r = clamp((rawNum - minVal) / (maxVal - minVal), 0, 1)
-                local segIdx = math.floor(r * segments + 0.5)
-                return clamp(minVal + (maxVal - minVal) * (segIdx / segments), minVal, maxVal)
-            end
-            return clamp(roundToStep(rawNum, step), minVal, maxVal)
-        end
-
-        local value = snapValue(opts.Default ~= nil and opts.Default or minVal)
-        local row = createControlRow(container, 50, getOrder())
+        local row = createControlRow(container, 48, getOrder())
 
         local topRow = create("Frame", {
             Size = UDim2.new(1, 0, 0, 15),
@@ -1807,7 +1875,7 @@ local function attachSectionMethods(target, container)
 
         local titleLbl = create("TextLabel", {
             BackgroundTransparency = 1,
-            Size = UDim2.new(0.66, 0, 1, 0),
+            Size = UDim2.new(0.70, 0, 1, 0),
             Font = Enum.Font.GothamSemibold,
             Text = text,
             TextSize = 11,
@@ -1818,25 +1886,13 @@ local function attachSectionMethods(target, container)
         })
         bindTheme(titleLbl, { TextColor3 = "TextPrimary" })
 
-        local function getFormattedValue()
-            if segments > 0 and maxVal > minVal then
-                local r = clamp((value - minVal) / (maxVal - minVal), 0, 1)
-                local partNum = math.floor(r * segments + 0.5)
-                if opts.ShowPartIndex == false then
-                    return formatNumber(value, step) .. suffix
-                end
-                return tostring(partNum) .. "/" .. tostring(segments) .. suffix
-            end
-            return formatNumber(value, step) .. suffix
-        end
-
         local valBadge = create("TextLabel", {
             AnchorPoint = Vector2.new(1, 0.5),
             Position = UDim2.new(1, 0, 0.5, 0),
-            Size = UDim2.new(0.34, 0, 1, 0),
+            Size = UDim2.new(0.30, 0, 1, 0),
             BackgroundTransparency = 1,
             Font = Enum.Font.GothamBold,
-            Text = getFormattedValue(),
+            Text = formatNumber(value, step) .. suffix,
             TextSize = 10,
             TextTruncate = Enum.TextTruncate.AtEnd,
             TextXAlignment = Enum.TextXAlignment.Right,
@@ -1846,8 +1902,8 @@ local function attachSectionMethods(target, container)
         bindTheme(valBadge, { TextColor3 = "LeafGreen" })
 
         local trackHit = create("TextButton", {
-            Position = UDim2.new(0, 0, 0, 20),
-            Size = UDim2.new(1, 0, 0, 20),
+            Position = UDim2.new(0, 0, 0, 19),
+            Size = UDim2.new(1, 0, 0, 18),
             BackgroundTransparency = 1,
             Text = "",
             AutoButtonColor = false,
@@ -1858,7 +1914,7 @@ local function attachSectionMethods(target, container)
         local track = create("Frame", {
             AnchorPoint = Vector2.new(0, 0.5),
             Position = UDim2.new(0, 0, 0.5, 0),
-            Size = UDim2.new(1, 0, 0, 8),
+            Size = UDim2.new(1, 0, 0, 7),
             BorderSizePixel = 0,
             ZIndex = 7,
             Parent = trackHit,
@@ -1869,27 +1925,6 @@ local function attachSectionMethods(target, container)
             BackgroundTransparency = "SwitchTrackOffTransparency",
         })
 
-        -- Vạch chia từng phần | (nếu có segments 1..10)
-        if segments > 1 then
-            for i = 1, segments - 1 do
-                local tickRatio = i / segments
-                local tick = create("Frame", {
-                    Name = "SegmentTick_" .. tostring(i),
-                    AnchorPoint = Vector2.new(0.5, 0.5),
-                    Position = UDim2.new(tickRatio, 0, 0.5, 0),
-                    Size = UDim2.new(0, 2, 1, 4),
-                    BorderSizePixel = 0,
-                    ZIndex = 8,
-                    Parent = track,
-                })
-                applyCorner(tick, UDim.new(1, 0))
-                bindTheme(tick, {
-                    BackgroundColor3 = "GlassStroke",
-                    BackgroundTransparency = 0.25,
-                })
-            end
-        end
-
         local fill = create("Frame", {
             Size = UDim2.new(0, 0, 1, 0),
             BorderSizePixel = 0,
@@ -1899,14 +1934,39 @@ local function attachSectionMethods(target, container)
         applyCorner(fill, UDim.new(1, 0))
         bindTheme(fill, { BackgroundColor3 = "LeafGreen" })
 
+        -- Segmented | phần | dividers (1 | 2 | ... | 10, max 10 segments in 1 AddSlider)
+        local rawSegments = opts.Segments
+        if rawSegments == nil and step > 0 and (maxVal - minVal) / step <= 10 then
+            rawSegments = math.floor((maxVal - minVal) / step)
+        end
+        local segments = rawSegments and clamp(math.floor(rawSegments), 1, 10) or 0
+        if segments > 1 then
+            for i = 1, segments - 1 do
+                local tickBar = create("Frame", {
+                    Name = "SegmentTick_" .. tostring(i),
+                    AnchorPoint = Vector2.new(0.5, 0.5),
+                    Position = UDim2.new(i / segments, 0, 0.5, 0),
+                    Size = UDim2.new(0, 1.5, 1, 4),
+                    BorderSizePixel = 0,
+                    ZIndex = 9,
+                    Parent = track,
+                })
+                applyCorner(tickBar, UDim.new(1, 0))
+                bindTheme(tickBar, {
+                    BackgroundColor3 = "GlassStroke",
+                    BackgroundTransparency = 0.35,
+                })
+            end
+        end
+
         local knob = create("Frame", {
             Name = "LiquidSliderLens",
             AnchorPoint = Vector2.new(0.5, 0.5),
             Position = UDim2.new(0, 0, 0.5, 0),
-            Size = UDim2.new(0, 18, 0, 14),
+            Size = UDim2.new(0, 22, 0, 16),
             BackgroundTransparency = 0.24,
             BorderSizePixel = 0,
-            ZIndex = 9,
+            ZIndex = 10,
             Parent = track,
         })
         applyCorner(knob, UDim.new(1, 0))
@@ -1918,31 +1978,25 @@ local function attachSectionMethods(target, container)
         })
         bindTheme(knobStroke, { Color = "GlassStroke", Transparency = 0.16 })
 
-        local _, knobGrad, knobMeniscus = createLiquidLens(knob, UDim.new(1, 0), 10)
+        local _, knobGrad, knobMeniscus = createLiquidLens(knob, UDim.new(1, 0), 11)
 
         local function setSliderLensActive(active, ratio)
-            knobGrad.Offset = Vector2.new((ratio - 0.5) * 0.72, active and -0.15 or 0)
-            if active then
-                tween(knob, 0.12, {
-                    Size = UDim2.new(0, 26, 0, 20),
-                    BackgroundTransparency = 0.16,
-                }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
-                tween(knobStroke, 0.12, { Thickness = 1.6, Transparency = 0.05 })
-                tween(knobMeniscus, 0.12, { BackgroundTransparency = 0.04 })
-            else
-                tween(knob, 0.18, {
-                    Size = UDim2.new(0, 18, 0, 14),
-                    BackgroundTransparency = 0.24,
-                }, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
-                tween(knobStroke, 0.18, { Thickness = 1.1, Transparency = 0.16 })
-                tween(knobMeniscus, 0.18, { BackgroundTransparency = 0.16 })
-            end
+            knobGrad.Offset = Vector2.new((ratio - 0.5) * 0.65, active and -0.1 or 0)
+            tween(knob, 0.12, {
+                Size = active and UDim2.new(0, 30, 0, 20) or UDim2.new(0, 22, 0, 16),
+                BackgroundTransparency = active and 0.50 or 0.24,
+            })
+            tween(knobStroke, 0.12, {
+                Thickness = active and 1.4 or 1.1,
+                Transparency = active and 0.04 or 0.16,
+            })
+            tween(knobMeniscus, 0.12, { BackgroundTransparency = active and 0.08 or 0.22 })
         end
 
         local function renderSlider(animate, isDragging)
             local ratio = maxVal > minVal and clamp((value - minVal) / (maxVal - minVal), 0, 1) or 0
-            valBadge.Text = getFormattedValue()
-            knobGrad.Offset = Vector2.new((ratio - 0.5) * 0.72, isDragging and -0.15 or 0)
+            valBadge.Text = formatNumber(value, step) .. suffix
+            knobGrad.Offset = Vector2.new((ratio - 0.5) * 0.65, isDragging and -0.1 or 0)
             if animate then
                 tween(fill, 0.08, { Size = UDim2.new(ratio, 0, 1, 0) })
                 tween(knob, 0.08, { Position = UDim2.new(ratio, 0, 0.5, 0) })
@@ -1957,7 +2011,7 @@ local function attachSectionMethods(target, container)
         local api = { Instance = row, Flag = flag }
 
         function api:Set(newVal, silent)
-            value = snapValue(tonumber(newVal) or minVal)
+            value = clamp(roundToStep(tonumber(newVal) or minVal, step), minVal, maxVal)
             renderSlider(true, false)
             if not silent then
                 if callback then callback(value) end
@@ -1966,10 +2020,6 @@ local function attachSectionMethods(target, container)
         end
 
         function api:Get() return value end
-        function api:GetSegment()
-            if segments <= 0 or maxVal <= minVal then return 0 end
-            return math.floor(clamp((value - minVal) / (maxVal - minVal), 0, 1) * segments + 0.5)
-        end
         function api:Serialize() return value end
         function api:Deserialize(raw, silent)
             if type(raw) == "number" then self:Set(raw, silent) end
@@ -1980,9 +2030,9 @@ local function attachSectionMethods(target, container)
             local absPos = track.AbsolutePosition.X
             local absSize = track.AbsoluteSize.X
             if absSize <= 0 then return end
-            pulseMotion(0.24)
+            pulseMotion(0.22)
             local ratio = clamp((input.Position.X - absPos) / absSize, 0, 1)
-            value = snapValue(minVal + (maxVal - minVal) * ratio)
+            value = clamp(roundToStep(minVal + (maxVal - minVal) * ratio, step), minVal, maxVal)
             renderSlider(true, true)
             if callback then callback(value) end
         end
@@ -2018,7 +2068,7 @@ local function attachSectionMethods(target, container)
         return api
     end
 
-    -- Dropdown (Chiều sâu rõ nét + không cắt mục khi mở)
+    -- Dropdown
     function target:AddDropdown(opts)
         opts = opts or {}
         local text = opts.Text or opts.Name or "Glass Dropdown"
@@ -2034,11 +2084,11 @@ local function attachSectionMethods(target, container)
 
         local wrapper = create("Frame", {
             Name = "GlassDropdown_" .. text,
-            Size = UDim2.new(1, 0, 0, 35),
+            Size = UDim2.new(1, -2, 0, 35),
             BackgroundTransparency = 1,
             ClipsDescendants = true,
             LayoutOrder = getOrder(),
-            ZIndex = 12,
+            ZIndex = 7,
             Parent = container,
         })
 
@@ -2046,8 +2096,7 @@ local function attachSectionMethods(target, container)
             Size = UDim2.new(1, 0, 0, 35),
             Text = "",
             AutoButtonColor = false,
-            ClipsDescendants = true,
-            ZIndex = 12,
+            ZIndex = 7,
             Parent = wrapper,
         })
         applyGlassSurface(headerBtn, {
@@ -2068,22 +2117,22 @@ local function attachSectionMethods(target, container)
             TextSize = 11,
             TextTruncate = Enum.TextTruncate.AtEnd,
             TextXAlignment = Enum.TextXAlignment.Left,
-            ZIndex = 13,
+            ZIndex = 8,
             Parent = headerBtn,
         })
         bindTheme(titleLbl, { TextColor3 = "TextPrimary" })
 
         local valueLbl = create("TextLabel", {
             AnchorPoint = Vector2.new(1, 0.5),
-            Position = UDim2.new(1, -18, 0.5, 0),
-            Size = UDim2.new(0.52, -18, 1, 0),
+            Position = UDim2.new(1, -17, 0.5, 0),
+            Size = UDim2.new(0.52, -17, 1, 0),
             BackgroundTransparency = 1,
             Font = Enum.Font.GothamBold,
             Text = "",
             TextSize = 10,
             TextTruncate = Enum.TextTruncate.AtEnd,
             TextXAlignment = Enum.TextXAlignment.Right,
-            ZIndex = 13,
+            ZIndex = 8,
             Parent = headerBtn,
         })
         bindTheme(valueLbl, { TextColor3 = "LeafGreen" })
@@ -2096,7 +2145,7 @@ local function attachSectionMethods(target, container)
             Font = Enum.Font.GothamBold,
             Text = "▾",
             TextSize = 11,
-            ZIndex = 13,
+            ZIndex = 8,
             Parent = headerBtn,
         })
         bindTheme(chevron, { TextColor3 = "TextSecondary" })
@@ -2105,8 +2154,7 @@ local function attachSectionMethods(target, container)
             Position = UDim2.new(0, 0, 0, 39),
             Size = UDim2.new(1, 0, 0, 0),
             Visible = false,
-            ClipsDescendants = true,
-            ZIndex = 20,
+            ZIndex = 16,
             Parent = wrapper,
         })
         applyGlassSurface(listFrame, {
@@ -2115,10 +2163,9 @@ local function attachSectionMethods(target, container)
             StrokeKey = "AccentStroke",
             StrokeTransKey = "AccentStrokeTransparency",
             StrokeThickness = 1.2,
-            Radius = 12,
-            LiquidSheet = true,
+            Radius = 13,
         })
-        applyDropShadow(listFrame, 12, 4)
+        applyDropShadow(listFrame, 13)
         applyPadding(listFrame, 5, 5, 5, 5)
         create("UIListLayout", {
             SortOrder = Enum.SortOrder.LayoutOrder,
@@ -2148,56 +2195,63 @@ local function attachSectionMethods(target, container)
                     LayoutOrder = i,
                     Text = "",
                     AutoButtonColor = false,
-                    ClipsDescendants = true,
-                    ZIndex = 22,
+                    ZIndex = 17,
                     Parent = listFrame,
                 })
                 applyCorner(optBtn, 9)
-                applyPadding(optBtn, 2, 8, 2, 8)
-
+                applyPadding(optBtn, 2, 7, 2, 7)
                 local optStroke = create("UIStroke", {
                     ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-                    Thickness = 0.8,
+                    Thickness = 0.9,
                     Parent = optBtn,
                 })
 
                 local lbl = create("TextLabel", {
                     BackgroundTransparency = 1,
-                    Size = UDim2.new(1, -18, 1, 0),
+                    Size = UDim2.new(1, -16, 1, 0),
                     Font = Enum.Font.GothamSemibold,
                     Text = tostring(opt),
                     TextSize = 10,
                     TextTruncate = Enum.TextTruncate.AtEnd,
                     TextXAlignment = Enum.TextXAlignment.Left,
-                    ZIndex = 23,
+                    ZIndex = 18,
                     Parent = optBtn,
                 })
 
                 local check = create("TextLabel", {
                     AnchorPoint = Vector2.new(1, 0.5),
                     Position = UDim2.new(1, 0, 0.5, 0),
-                    Size = UDim2.new(0, 14, 0, 14),
+                    Size = UDim2.new(0, 13, 0, 13),
                     BackgroundTransparency = 1,
                     Font = Enum.Font.GothamBold,
                     Text = "✓",
                     TextSize = 10,
-                    ZIndex = 23,
+                    ZIndex = 18,
                     Parent = optBtn,
                 })
 
                 local function syncItem()
                     local active = multi and (selected[opt] == true) or (selected == opt)
                     local p = getPalette()
-                    optBtn.BackgroundColor3 = active and p.LeafGreen or p.ControlBg
-                    optBtn.BackgroundTransparency = active and 0.26 or 0.52
-                    optStroke.Color = active and p.LeafGreenBright or p.GlassStroke
-                    optStroke.Transparency = active and 0.15 or 0.55
-                    lbl.TextColor3 = active and p.TextOnLeaf or p.TextPrimary
-                    check.TextColor3 = p.TextOnLeaf
+                    optBtn.BackgroundColor3 = active and p.LeafSoft or p.ControlBg
+                    optBtn.BackgroundTransparency = active and p.LeafSoftTransparency or 0.52
+                    optStroke.Color = active and p.AccentStroke or p.GlassStroke
+                    optStroke.Transparency = active and 0.25 or 0.72
+                    lbl.TextColor3 = active and p.LeafGreen or p.TextSecondary
+                    check.TextColor3 = p.LeafGreen
                     check.Visible = active
                 end
 
                 bindTheme(optBtn, nil, syncItem)
+
+                optBtn.MouseEnter:Connect(function()
+                    local p = getPalette()
+                    tween(optBtn, 0.14, { BackgroundTransparency = 0.25 })
+                    tween(optStroke, 0.14, { Transparency = p.GlassStrokeTransparency })
+                end)
+                optBtn.MouseLeave:Connect(function()
+                    syncItem()
+                end)
 
                 optBtn.MouseButton1Click:Connect(function()
                     pulseMotion(0.25)
@@ -2237,14 +2291,10 @@ local function attachSectionMethods(target, container)
         local function setOpen(openState)
             isOpen = openState
             pulseMotion(0.30)
-            local listHeight = (#options * 29) + 10
+            local listHeight = (#options * 28) + 8
             local totalHeight = isOpen and (39 + listHeight) or 35
             if isOpen then
-                wrapper.ClipsDescendants = false
                 listFrame.Visible = true
-                wrapper.ZIndex = 25
-            else
-                wrapper.ZIndex = 12
             end
             tween(listFrame, 0.22, { Size = UDim2.new(1, 0, 0, isOpen and listHeight or 0) })
             tween(wrapper, 0.22, { Size = UDim2.new(1, 0, 0, totalHeight) })
@@ -2252,13 +2302,8 @@ local function attachSectionMethods(target, container)
             if not isOpen then
                 spawnTask(function()
                     waitTask(0.22)
-                    if not isOpen then
-                        if listFrame and listFrame.Parent then
-                            listFrame.Visible = false
-                        end
-                        if wrapper and wrapper.Parent then
-                            wrapper.ClipsDescendants = true
-                        end
+                    if not isOpen and listFrame and listFrame.Parent then
+                        listFrame.Visible = false
                     end
                 end)
             end
@@ -2497,51 +2542,24 @@ local function attachSectionMethods(target, container)
         return { Instance = wrap }
     end
 
-    -- Keybind (Full: Press / Hold / Toggle + Rebind + Esc cancel + MouseButton + Enable/Disable + Flag)
+    -- Keybind (Nút gọn, không tràn viền)
     function target:AddKeybind(opts)
         opts = opts or {}
         local text = opts.Text or opts.Name or "Keybind"
-        local mode = opts.Mode or "Press" -- "Press" | "Hold" | "Toggle"
-        local enabled = opts.Enabled ~= false
-
-        local function normalizeToken(raw)
-            if typeof and typeof(raw) == "EnumItem" then
-                return raw.Name
-            end
-            if type(raw) == "string" and raw ~= "" then
-                return raw
-            end
-            return "F"
+        local currentKey = opts.Default or "F"
+        if typeof and typeof(currentKey) == "EnumItem" then
+            currentKey = currentKey.Name
         end
-
-        local function matchInput(input, token)
-            local tUpper = string.upper(tostring(token or ""))
-            if input.UserInputType == Enum.UserInputType.Keyboard then
-                return string.upper(input.KeyCode.Name) == tUpper
-            end
-            if input.UserInputType == Enum.UserInputType.MouseButton1
-                or input.UserInputType == Enum.UserInputType.MouseButton2
-                or input.UserInputType == Enum.UserInputType.MouseButton3 then
-                return string.upper(input.UserInputType.Name) == tUpper
-            end
-            return false
-        end
-
-        local currentKey = normalizeToken(opts.Default)
         local callback = opts.Callback
-        local releaseCallback = opts.OnRelease or opts.ReleaseCallback
         local changedCallback = opts.ChangedCallback
         local flag = opts.Flag
-
         local listening = false
-        local isHolding = false
-        local isToggled = opts.DefaultToggled == true
 
         local row = createControlRow(container, 35, getOrder())
 
         local titleLbl = create("TextLabel", {
             BackgroundTransparency = 1,
-            Size = UDim2.new(1, -78, 1, 0),
+            Size = UDim2.new(1, -68, 1, 0),
             Font = Enum.Font.GothamSemibold,
             Text = text,
             TextSize = 11,
@@ -2555,10 +2573,10 @@ local function attachSectionMethods(target, container)
         local keyPill = create("TextButton", {
             AnchorPoint = Vector2.new(1, 0.5),
             Position = UDim2.new(1, 0, 0.5, 0),
-            Size = UDim2.new(0, 72, 0, 21),
+            Size = UDim2.new(0, 62, 0, 21),
             Font = Enum.Font.GothamBold,
-            Text = currentKey,
-            TextSize = 9,
+            Text = tostring(currentKey),
+            TextSize = 10,
             TextTruncate = Enum.TextTruncate.AtEnd,
             AutoButtonColor = false,
             ClipsDescendants = true,
@@ -2570,149 +2588,57 @@ local function attachSectionMethods(target, container)
             TransKey = "LeafSoftTransparency",
             StrokeKey = "AccentStroke",
             StrokeTransKey = "AccentStrokeTransparency",
-            StrokeThickness = 1.0,
+            StrokeThickness = 0.9,
             Radius = UDim.new(1, 0),
         })
         bindTheme(keyPill, { TextColor3 = "LeafGreen" })
 
-        local function refreshPill()
-            local p = getPalette()
-            if listening then
-                keyPill.Text = "..."
-                keyPill.TextColor3 = p.CausticColor
-                return
-            end
-            if not enabled then
-                keyPill.Text = currentKey .. " (Off)"
-                keyPill.TextColor3 = p.TextMuted
-                return
-            end
-            if mode == "Toggle" and isToggled then
-                keyPill.Text = currentKey .. " [ON]"
-                keyPill.TextColor3 = p.LeafGreenBright
-            else
-                keyPill.Text = currentKey
-                keyPill.TextColor3 = p.LeafGreen
-            end
-        end
-
-        refreshPill()
-
         keyPill.MouseButton1Click:Connect(function()
-            if not enabled then return end
             listening = true
-            isHolding = false
-            refreshPill()
+            keyPill.Text = "..."
         end)
 
         if UserInputService then
-            local bConn = UserInputService.InputBegan:Connect(function(input, gameProcessed)
+            local conn = UserInputService.InputBegan:Connect(function(input, gameProcessed)
+                if input.UserInputType ~= Enum.UserInputType.Keyboard then return end
+                local keyName = input.KeyCode.Name
                 if listening then
-                    if input.UserInputType == Enum.UserInputType.Keyboard and input.KeyCode == Enum.KeyCode.Escape then
-                        listening = false
-                        refreshPill()
-                        return
-                    end
-                    local newToken = nil
-                    if input.UserInputType == Enum.UserInputType.Keyboard and input.KeyCode ~= Enum.KeyCode.Unknown then
-                        newToken = input.KeyCode.Name
-                    elseif input.UserInputType == Enum.UserInputType.MouseButton1
-                        or input.UserInputType == Enum.UserInputType.MouseButton2
-                        or input.UserInputType == Enum.UserInputType.MouseButton3 then
-                        newToken = input.UserInputType.Name
-                    end
-                    if newToken then
-                        currentKey = newToken
-                        listening = false
-                        refreshPill()
-                        if changedCallback then changedCallback(currentKey, input) end
+                    listening = false
+                    if keyName ~= "Escape" then
+                        currentKey = keyName
+                        if changedCallback then changedCallback(input.KeyCode) end
                         triggerAutoSave()
                     end
-                    return
-                end
-
-                if not enabled or gameProcessed then return end
-
-                if matchInput(input, currentKey) then
+                    keyPill.Text = tostring(currentKey)
+                elseif not gameProcessed and string.upper(keyName) == string.upper(tostring(currentKey)) then
                     pulseMotion(0.35)
-                    if mode == "Hold" then
-                        isHolding = true
-                        refreshPill()
-                        if callback then callback(true, currentKey, input) end
-                    elseif mode == "Toggle" then
-                        isToggled = not isToggled
-                        refreshPill()
-                        if callback then callback(isToggled, currentKey, input) end
-                    else
-                        if callback then callback(currentKey, input) end
-                    end
+                    if callback then callback(input.KeyCode) end
                 end
             end)
-
-            local eConn = UserInputService.InputEnded:Connect(function(input)
-                if not isHolding then return end
-                if matchInput(input, currentKey) then
-                    isHolding = false
-                    refreshPill()
-                    if releaseCallback then
-                        releaseCallback(false, currentKey, input)
-                    elseif mode == "Hold" and callback then
-                        callback(false, currentKey, input)
-                    end
-                end
-            end)
-
-            table.insert(MiKiLib._connections, bConn)
-            table.insert(MiKiLib._connections, eConn)
+            table.insert(MiKiLib._connections, conn)
         end
 
         local api = { Instance = row, Flag = flag }
         function api:Set(keyName, silent)
-            currentKey = normalizeToken(keyName)
-            listening = false
-            refreshPill()
+            if typeof and typeof(keyName) == "EnumItem" then keyName = keyName.Name end
+            currentKey = tostring(keyName or "F")
+            keyPill.Text = currentKey
             if not silent then
-                if changedCallback then changedCallback(currentKey, nil) end
+                if changedCallback then changedCallback(currentKey) end
                 triggerAutoSave()
             end
         end
         function api:Get() return currentKey end
-        function api:IsHeld() return isHolding end
-        function api:IsToggled() return isToggled end
-        function api:SetToggled(val, fireCallback)
-            isToggled = val == true
-            refreshPill()
-            if fireCallback and callback then callback(isToggled, currentKey, nil) end
-        end
-        function api:SetEnabled(val)
-            enabled = val == true
-            if not enabled then
-                listening = false
-                isHolding = false
-            end
-            refreshPill()
-        end
-        function api:IsEnabled() return enabled end
-        function api:Serialize()
-            return { Key = currentKey, Toggled = isToggled, Enabled = enabled }
-        end
+        function api:Serialize() return currentKey end
         function api:Deserialize(raw, silent)
-            if type(raw) == "string" then
-                self:Set(raw, silent)
-            elseif type(raw) == "table" then
-                if raw.Enabled ~= nil then enabled = raw.Enabled == true end
-                if raw.Toggled ~= nil then isToggled = raw.Toggled == true end
-                if raw.Key then currentKey = normalizeToken(raw.Key) end
-                refreshPill()
-                if not silent and changedCallback then changedCallback(currentKey, nil) end
-            end
+            if type(raw) == "string" then self:Set(raw, silent) end
         end
 
         registerFlag(flag, api)
         return api
     end
 
-    -- ColorPicker (Đa màu sắc phong phú + chống tràn viền)
+    -- ColorPicker
     function target:AddColorPicker(opts)
         opts = opts or {}
         local text = opts.Text or opts.Name or "Glass Accent Color"
@@ -2733,7 +2659,7 @@ local function attachSectionMethods(target, container)
             BackgroundTransparency = 1,
             ClipsDescendants = true,
             LayoutOrder = getOrder(),
-            ZIndex = 10,
+            ZIndex = 7,
             Parent = container,
         })
 
@@ -2741,8 +2667,7 @@ local function attachSectionMethods(target, container)
             Size = UDim2.new(1, 0, 0, 35),
             Text = "",
             AutoButtonColor = false,
-            ClipsDescendants = true,
-            ZIndex = 10,
+            ZIndex = 7,
             Parent = wrapper,
         })
         applyGlassSurface(headerBtn, {
@@ -2750,7 +2675,7 @@ local function attachSectionMethods(target, container)
             TransKey = "ControlTransparency",
             StrokeKey = "GlassStroke",
             StrokeTransKey = "GlassStrokeTransparency",
-            StrokeThickness = 1.0,
+            StrokeThickness = 0.9,
             Radius = 12,
         })
         applyPadding(headerBtn, 5, 9, 5, 9)
@@ -2763,7 +2688,7 @@ local function attachSectionMethods(target, container)
             TextSize = 11,
             TextTruncate = Enum.TextTruncate.AtEnd,
             TextXAlignment = Enum.TextXAlignment.Left,
-            ZIndex = 11,
+            ZIndex = 8,
             Parent = headerBtn,
         })
         bindTheme(titleLbl, { TextColor3 = "TextPrimary" })
@@ -2776,9 +2701,8 @@ local function attachSectionMethods(target, container)
             Font = Enum.Font.Code,
             Text = colorToHex(currentColor),
             TextSize = 9,
-            TextTruncate = Enum.TextTruncate.AtEnd,
             TextXAlignment = Enum.TextXAlignment.Right,
-            ZIndex = 11,
+            ZIndex = 8,
             Parent = headerBtn,
         })
         bindTheme(hexLbl, { TextColor3 = "TextSecondary" })
@@ -2789,7 +2713,7 @@ local function attachSectionMethods(target, container)
             Size = UDim2.new(0, 17, 0, 17),
             BackgroundColor3 = currentColor,
             BorderSizePixel = 0,
-            ZIndex = 11,
+            ZIndex = 8,
             Parent = headerBtn,
         })
         applyCorner(swatch, UDim.new(1, 0))
@@ -2802,8 +2726,7 @@ local function attachSectionMethods(target, container)
 
         local drawer = create("Frame", {
             Position = UDim2.new(0, 0, 0, 39),
-            Size = UDim2.new(1, 0, 0, 126),
-            ClipsDescendants = true,
+            Size = UDim2.new(1, 0, 0, 116),
             ZIndex = 12,
             Parent = wrapper,
         })
@@ -2907,8 +2830,8 @@ local function attachSectionMethods(target, container)
         applyCorner(valKnob, UDim.new(1, 0))
 
         local mixPreview = create("Frame", {
-            Position = UDim2.new(0, wheelDiameter + 9, 0, 6),
-            Size = UDim2.new(1, -(wheelDiameter + 30), 0, 26),
+            Position = UDim2.new(0, wheelDiameter + 9, 0, 8),
+            Size = UDim2.new(1, -(wheelDiameter + 30), 0, 30),
             BackgroundColor3 = currentColor,
             BorderSizePixel = 0,
             ZIndex = 13,
@@ -2917,29 +2840,24 @@ local function attachSectionMethods(target, container)
         applyCorner(mixPreview, 9)
 
         local presetsRow = create("Frame", {
-            Position = UDim2.new(0, wheelDiameter + 9, 0, 36),
-            Size = UDim2.new(1, -(wheelDiameter + 30), 0, 38),
+            Position = UDim2.new(0, wheelDiameter + 9, 0, 46),
+            Size = UDim2.new(1, -(wheelDiameter + 30), 0, 22),
             BackgroundTransparency = 1,
-            ClipsDescendants = true,
             ZIndex = 13,
             Parent = drawer,
         })
-        create("UIGridLayout", {
-            CellSize = UDim2.new(0, 15, 0, 15),
-            CellPadding = UDim2.new(0, 4, 0, 4),
+        create("UIListLayout", {
             FillDirection = Enum.FillDirection.Horizontal,
+            Padding = UDim.new(0, 5),
+            VerticalAlignment = Enum.VerticalAlignment.Center,
             Parent = presetsRow,
         })
 
-        local presets = opts.Presets or {
+        local presets = {
             Color3.fromRGB(24, 189, 103),
             Color3.fromRGB(34, 211, 238),
-            Color3.fromRGB(59, 130, 246),
-            Color3.fromRGB(168, 85, 247),
-            Color3.fromRGB(244, 63, 94),
-            Color3.fromRGB(245, 158, 11),
-            Color3.fromRGB(236, 72, 153),
-            Color3.fromRGB(20, 184, 166),
+            Color3.fromRGB(96, 165, 250),
+            Color3.fromRGB(167, 139, 250),
         }
 
         local function syncColor(silent)
@@ -3040,7 +2958,7 @@ local function attachSectionMethods(target, container)
 
         attachInteractiveGlass(headerBtn, "ControlBg", "ControlTransparency", "ControlHoverBg", "ControlHoverTransparency", function()
             isOpen = not isOpen
-            tween(wrapper, 0.22, { Size = UDim2.new(1, 0, 0, isOpen and 169 or 35) })
+            tween(wrapper, 0.22, { Size = UDim2.new(1, 0, 0, isOpen and 159 or 35) })
         end)
 
         local api = { Instance = wrapper, Flag = flag }
@@ -3079,7 +2997,7 @@ function MiKiLib:CreateWindow(opts)
     opts = opts or {}
     local title = opts.Title or "MiKiLib · Liquid Glass Tester"
     local subtitle = opts.Subtitle or "iOS 27 Glass · Motion-Reactive Tab · SaveSettings"
-    if opts.Theme == "Light" or opts.Theme == "Dark" then
+    if VALID_THEMES[opts.Theme] then
         self._theme = opts.Theme
     end
     if opts.LeafColor then
@@ -3186,12 +3104,14 @@ function MiKiLib:CreateWindow(opts)
     })
     bindTheme(subLbl, { TextColor3 = "TextMuted" })
 
+    local THEME_CYCLE = { "Light", "Dark", "Emerald", "Ocean", "Sakura", "Sunset", "Cyber" }
+
     local themeBtn = create("TextButton", {
         AnchorPoint = Vector2.new(1, 0.5),
         Position = UDim2.new(1, -24, 0.5, 0),
-        Size = UDim2.new(0, 44, 0, 20),
+        Size = UDim2.new(0, 52, 0, 20),
         Font = Enum.Font.GothamBold,
-        Text = self._theme == "Dark" and "Dark" or "Light",
+        Text = tostring(self._theme or "Light"),
         TextSize = 9,
         TextTruncate = Enum.TextTruncate.AtEnd,
         AutoButtonColor = false,
@@ -3209,7 +3129,14 @@ function MiKiLib:CreateWindow(opts)
     })
     bindTheme(themeBtn, { TextColor3 = "TextOnLeaf" })
     themeBtn.MouseButton1Click:Connect(function()
-        self:SetTheme(self._theme == "Dark" and "Light" or "Dark")
+        local idx = 1
+        for i, name in ipairs(THEME_CYCLE) do
+            if name == self._theme then
+                idx = (i % #THEME_CYCLE) + 1
+                break
+            end
+        end
+        self:SetTheme(THEME_CYCLE[idx])
         triggerAutoSave()
     end)
 
@@ -3252,7 +3179,7 @@ function MiKiLib:CreateWindow(opts)
         Position = UDim2.new(0, 0, 0, headerHeight + 1),
         Size = UDim2.new(1, 0, 1, -(headerHeight + 1)),
         BackgroundTransparency = 1,
-        ClipsDescendants = false,
+        ClipsDescendants = true,
         ZIndex = 5,
         Parent = mainFrame,
     })
@@ -3272,7 +3199,7 @@ function MiKiLib:CreateWindow(opts)
         TransKey = "SidebarTransparency",
         StrokeKey = "GlassStroke",
         StrokeTransKey = "GlassStrokeTransparency",
-        StrokeThickness = 1.0,
+        StrokeThickness = 0.9,
         Radius = 14,
     })
 
@@ -3391,7 +3318,7 @@ function MiKiLib:CreateWindow(opts)
         Position = UDim2.new(0, sidebarWidth + 6, 0, 0),
         Size = UDim2.new(1, -(sidebarWidth + 6), 1, 0),
         BackgroundTransparency = 1,
-        ClipsDescendants = false,
+        ClipsDescendants = true,
         ZIndex = 5,
         Parent = body,
     })
@@ -3423,7 +3350,7 @@ function MiKiLib:CreateWindow(opts)
         ActiveTab = nil,
         IsReady = not useLoading,
         _onStyleChanged = function(newTheme)
-            themeBtn.Text = newTheme == "Dark" and "Dark" or "Light"
+            themeBtn.Text = tostring(newTheme or "Light")
         end,
     }
 
@@ -3474,7 +3401,7 @@ function MiKiLib:CreateWindow(opts)
 
         local tabBtn = create("TextButton", {
             Name = "TabBtn_" .. tabName,
-            Size = UDim2.new(1, 0, 0, 30),
+            Size = UDim2.new(1, -2, 0, 29),
             LayoutOrder = #self.Tabs + 1,
             Text = "",
             AutoButtonColor = false,
@@ -3485,21 +3412,10 @@ function MiKiLib:CreateWindow(opts)
         applyCorner(tabBtn, 10)
         applyPadding(tabBtn, 4, 6, 4, 6)
 
-        local tabDepthGrad = create("UIGradient", {
-            Rotation = 135,
-            Parent = tabBtn,
-        })
-        bindTheme(tabDepthGrad, nil, function(g, palette)
-            g.Color = ColorSequence.new({
-                ColorSequenceKeypoint.new(0, palette.SpecularStart),
-                ColorSequenceKeypoint.new(1, palette.SpecularEnd),
-            })
-        end)
-
         local pillIndicator = create("Frame", {
             AnchorPoint = Vector2.new(0, 0.5),
             Position = UDim2.new(0, 0, 0.5, 0),
-            Size = UDim2.new(0, 6, 0, 6),
+            Size = UDim2.new(0, 5, 0, 5),
             BorderSizePixel = 0,
             ZIndex = 8,
             Parent = tabBtn,
@@ -3509,8 +3425,8 @@ function MiKiLib:CreateWindow(opts)
 
         local tabLbl = create("TextLabel", {
             BackgroundTransparency = 1,
-            Position = UDim2.new(0, 10, 0, 0),
-            Size = UDim2.new(1, -10, 1, 0),
+            Position = UDim2.new(0, 9, 0, 0),
+            Size = UDim2.new(1, -9, 1, 0),
             Font = Enum.Font.GothamSemibold,
             Text = tabName,
             TextSize = 10,
@@ -3522,8 +3438,8 @@ function MiKiLib:CreateWindow(opts)
 
         local tabStroke = create("UIStroke", {
             ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-            Thickness = 1.1,
-            Transparency = 0.65,
+            Thickness = 0.9,
+            Transparency = 1,
             Parent = tabBtn,
         })
 
@@ -3533,18 +3449,23 @@ function MiKiLib:CreateWindow(opts)
             BackgroundTransparency = 1,
             CanvasSize = UDim2.new(0, 0, 0, 0),
             AutomaticCanvasSize = Enum.AutomaticSize.Y,
-            ScrollBarThickness = 3,
+            ScrollBarThickness = 2,
             BorderSizePixel = 0,
             Visible = false,
             ZIndex = 6,
             Parent = pagesContainer,
         })
-        applyPadding(page, 1, 3, 10, 1)
-        create("UIListLayout", {
+        applyPadding(page, 2, 7, 8, 2)
+        local pageLayout = create("UIListLayout", {
             SortOrder = Enum.SortOrder.LayoutOrder,
-            Padding = UDim.new(0, 6),
+            Padding = UDim.new(0, 7),
             Parent = page,
         })
+        if pageLayout.GetPropertyChangedSignal then
+            pageLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+                page.CanvasSize = UDim2.new(0, 0, 0, pageLayout.AbsoluteContentSize.Y + 14)
+            end)
+        end
 
         local tabObj = {
             Name = tabName,
@@ -3555,16 +3476,13 @@ function MiKiLib:CreateWindow(opts)
 
         function tabObj._syncVisual(isActive)
             local p = getPalette()
-            pillIndicator.Size = isActive and UDim2.new(0, 7, 0, 7) or UDim2.new(0, 5, 0, 5)
-            tabBtn.BackgroundColor3 = isActive and p.LeafGreen or p.ControlBg
-            tabBtn.BackgroundTransparency = isActive and 0.24 or 0.58
-            tabLbl.TextColor3 = isActive and p.TextOnLeaf or p.TextPrimary
-            tabStroke.Color = isActive and p.LeafGreenBright or p.GlassStroke
-            tabStroke.Transparency = isActive and 0.15 or 0.55
-            tabDepthGrad.Transparency = NumberSequence.new({
-                NumberSequenceKeypoint.new(0, isActive and 0.10 or 0.35),
-                NumberSequenceKeypoint.new(1, isActive and 0.45 or 0.70),
-            })
+            pillIndicator.Size = isActive and UDim2.new(0, 6, 0, 14) or UDim2.new(0, 5, 0, 5)
+            tabBtn.BackgroundColor3 = isActive and p.ControlHoverBg or p.ControlBg
+            tabBtn.BackgroundTransparency = isActive and p.ControlHoverTransparency or 0.72
+            tabLbl.TextColor3 = isActive and p.LeafGreen or p.TextSecondary
+            tabStroke.Color = isActive and p.AccentStroke or p.GlassStroke
+            tabStroke.Thickness = isActive and 1.1 or 0.9
+            tabStroke.Transparency = isActive and 0.22 or 0.85
         end
 
         bindTheme(tabBtn, nil, function()
@@ -3583,8 +3501,9 @@ function MiKiLib:CreateWindow(opts)
 
             local secCard = create("Frame", {
                 Name = "Section_" .. secTitle,
-                Size = UDim2.new(1, 0, 0, 0),
+                Size = UDim2.new(1, -2, 0, 36),
                 AutomaticSize = Enum.AutomaticSize.Y,
+                ClipsDescendants = true,
                 LayoutOrder = #self.Sections + 1,
                 ZIndex = 6,
                 Parent = page,
@@ -3594,15 +3513,21 @@ function MiKiLib:CreateWindow(opts)
                 TransKey = "PanelTransparency",
                 StrokeKey = "GlassStroke",
                 StrokeTransKey = "GlassStrokeTransparency",
-                StrokeThickness = 0.9,
+                StrokeThickness = 1.0,
                 Radius = 13,
             })
-            applyPadding(secCard, 7, 7, 7, 7)
-            create("UIListLayout", {
+            applyPadding(secCard, 8, 8, 8, 8)
+            local secLayout = create("UIListLayout", {
                 SortOrder = Enum.SortOrder.LayoutOrder,
                 Padding = UDim.new(0, 5),
                 Parent = secCard,
             })
+            if secLayout.GetPropertyChangedSignal then
+                secLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+                    secCard.Size = UDim2.new(1, -2, 0, secLayout.AbsoluteContentSize.Y + 16)
+                    page.CanvasSize = UDim2.new(0, 0, 0, pageLayout.AbsoluteContentSize.Y + 14)
+                end)
+            end
 
             local headerBox = create("Frame", {
                 Size = UDim2.new(1, 0, 0, secDesc and 26 or 15),
