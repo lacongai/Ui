@@ -1070,6 +1070,48 @@ function MiKiLib:ConfigurePersistence(opts)
     end
 end
 
+function MiKiLib:SetSaveAdapter(saveFile, autoSave)
+    if type(saveFile) ~= "table" then
+        return false
+    end
+    self._saveAdapter = saveFile
+    self:ConfigurePersistence({
+        AutoSave = autoSave ~= false,
+        OnSave = function(slot, jsonStr)
+            if type(saveFile.Save) == "function" then
+                local ok = pcall(function() saveFile:Save(jsonStr) end)
+                if ok then return true end
+            end
+            if type(saveFile.Write) == "function" then
+                local ok = pcall(function() saveFile:Write(jsonStr) end)
+                if ok then return true end
+            end
+            if type(saveFile.Set) == "function" then
+                pcall(function() saveFile:Set(slot, jsonStr) end)
+                return true
+            end
+            return false
+        end,
+        OnLoad = function(slot)
+            if type(saveFile.Load) == "function" then
+                local ok, res = pcall(function() return saveFile:Load() end)
+                if ok and type(res) == "string" then return res end
+                if ok and type(res) == "table" then return jsonEncode(res) end
+            end
+            if type(saveFile.Read) == "function" then
+                local ok, res = pcall(function() return saveFile:Read() end)
+                if ok and type(res) == "string" then return res end
+            end
+            if type(saveFile.Get) == "function" then
+                local ok, res = pcall(function() return saveFile:Get(slot) end)
+                if ok and type(res) == "string" then return res end
+            end
+            return nil
+        end,
+    })
+    return true
+end
+
 local function triggerAutoSave()
     if MiKiLib._persistence.AutoSave then
         local slot = MiKiLib._persistence.AutoSaveSlot or "default"
@@ -1934,27 +1976,28 @@ local function attachSectionMethods(target, container)
         applyCorner(fill, UDim.new(1, 0))
         bindTheme(fill, { BackgroundColor3 = "LeafGreen" })
 
-        -- Segmented | phần | dividers (1 | 2 | ... | 10, max 10 segments in 1 AddSlider)
+        -- Segmented • phần • dots (tối đa 10 • trong 1 AddSlider, tính từ mốc thứ 2 giống website)
         local rawSegments = opts.Segments
         if rawSegments == nil and step > 0 and (maxVal - minVal) / step <= 10 then
             rawSegments = math.floor((maxVal - minVal) / step)
         end
-        local segments = rawSegments and clamp(math.floor(rawSegments), 1, 10) or 0
-        if segments > 1 then
-            for i = 1, segments - 1 do
-                local tickBar = create("Frame", {
-                    Name = "SegmentTick_" .. tostring(i),
+        local dotCount = rawSegments and clamp(math.floor(rawSegments), 1, 10) or 0
+        if dotCount >= 2 then
+            for i = 2, dotCount do
+                local ratioPos = (i - 1) / dotCount
+                local dot = create("Frame", {
+                    Name = "SegmentDot_" .. tostring(i),
                     AnchorPoint = Vector2.new(0.5, 0.5),
-                    Position = UDim2.new(i / segments, 0, 0.5, 0),
-                    Size = UDim2.new(0, 1.5, 1, 4),
+                    Position = UDim2.new(ratioPos, 0, 0.5, 0),
+                    Size = UDim2.new(0, 4, 0, 4),
                     BorderSizePixel = 0,
                     ZIndex = 9,
                     Parent = track,
                 })
-                applyCorner(tickBar, UDim.new(1, 0))
-                bindTheme(tickBar, {
+                applyCorner(dot, UDim.new(1, 0))
+                bindTheme(dot, {
                     BackgroundColor3 = "GlassStroke",
-                    BackgroundTransparency = 0.35,
+                    BackgroundTransparency = 0.25,
                 })
             end
         end
@@ -1983,14 +2026,14 @@ local function attachSectionMethods(target, container)
         local function setSliderLensActive(active, ratio)
             knobGrad.Offset = Vector2.new((ratio - 0.5) * 0.65, active and -0.1 or 0)
             tween(knob, 0.12, {
-                Size = active and UDim2.new(0, 30, 0, 20) or UDim2.new(0, 22, 0, 16),
-                BackgroundTransparency = active and 0.50 or 0.24,
+                Size = active and UDim2.new(0, 38, 0, 26) or UDim2.new(0, 22, 0, 16),
+                BackgroundTransparency = active and 0.56 or 0.24,
             })
             tween(knobStroke, 0.12, {
-                Thickness = active and 1.4 or 1.1,
-                Transparency = active and 0.04 or 0.16,
+                Thickness = active and 1.6 or 1.1,
+                Transparency = active and 0.02 or 0.16,
             })
-            tween(knobMeniscus, 0.12, { BackgroundTransparency = active and 0.08 or 0.22 })
+            tween(knobMeniscus, 0.12, { BackgroundTransparency = active and 0.05 or 0.22 })
         end
 
         local function renderSlider(animate, isDragging)
@@ -3002,6 +3045,11 @@ function MiKiLib:CreateWindow(opts)
     end
     if opts.LeafColor then
         self._leafColor = typeof and typeof(opts.LeafColor) == "Color3" and opts.LeafColor or hexToColor3(opts.LeafColor)
+    end
+    if opts.SaveFile then
+        self:SetSaveAdapter(opts.SaveFile, opts.AutoSave ~= false)
+    elseif opts.AutoSave ~= nil then
+        self:ConfigurePersistence({ AutoSave = opts.AutoSave == true })
     end
 
     local width = tonumber(opts.Width) or 330
