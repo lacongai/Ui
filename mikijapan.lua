@@ -485,7 +485,9 @@ local function create(className, props, children)
     if props then
         for k, v in pairs(props) do
             if k ~= "Parent" then
-                inst[k] = v
+                pcall(function()
+                    inst[k] = v
+                end)
             end
         end
     end
@@ -501,21 +503,28 @@ local function create(className, props, children)
 end
 
 local function tween(obj, duration, props, easingStyle, easingDir)
-    if not obj then
+    if not obj or not obj.Parent then
         return nil
     end
     if TweenService and TweenInfo then
-        local info = TweenInfo.new(
-            duration or 0.24,
-            easingStyle or Enum.EasingStyle.Quint,
-            easingDir or Enum.EasingDirection.Out
-        )
-        local t = TweenService:Create(obj, info, props)
-        t:Play()
-        return t
+        local ok, result = pcall(function()
+            local info = TweenInfo.new(
+                duration or 0.24,
+                easingStyle or Enum.EasingStyle.Quint,
+                easingDir or Enum.EasingDirection.Out
+            )
+            local t = TweenService:Create(obj, info, props)
+            t:Play()
+            return t
+        end)
+        if ok then
+            return result
+        end
     end
     for k, v in pairs(props) do
-        obj[k] = v
+        pcall(function()
+            obj[k] = v
+        end)
     end
     return nil
 end
@@ -532,14 +541,18 @@ local function bindTheme(instance, mapping, customApplier)
     if mapping then
         for prop, key in pairs(mapping) do
             if type(key) == "function" then
-                instance[prop] = key(palette)
+                pcall(function()
+                    instance[prop] = key(palette)
+                end)
             elseif palette[key] ~= nil then
-                instance[prop] = palette[key]
+                pcall(function()
+                    instance[prop] = palette[key]
+                end)
             end
         end
     end
     if customApplier then
-        customApplier(instance, palette, false)
+        pcall(customApplier, instance, palette, false)
     end
     return entry
 end
@@ -909,12 +922,14 @@ local function refreshAllBoundStyles(animate)
                     tween(inst, 0.25, props, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
                 else
                     for k, v in pairs(props) do
-                        inst[k] = v
+                        pcall(function()
+                            inst[k] = v
+                        end)
                     end
                 end
             end
             if entry.Applier then
-                entry.Applier(inst, palette, animate)
+                pcall(entry.Applier, inst, palette, animate)
             end
         end
     end
@@ -922,7 +937,7 @@ local function refreshAllBoundStyles(animate)
 
     for _, win in ipairs(MiKiLib._windows) do
         if win._onStyleChanged then
-            win._onStyleChanged(MiKiLib._theme, MiKiLib._leafColor, palette)
+            pcall(win._onStyleChanged, MiKiLib._theme, MiKiLib._leafColor, palette)
         end
     end
 end
@@ -1561,7 +1576,7 @@ local function attachSectionMethods(target, container)
         local row = createControlRow(container, height, getOrder())
 
         local clickZone = create("TextButton", {
-            Size = UDim2.new(1, -52, 1, 0),
+            Size = UDim2.new(1, -50, 1, 0),
             BackgroundTransparency = 1,
             Text = "",
             AutoButtonColor = false,
@@ -1571,14 +1586,14 @@ local function attachSectionMethods(target, container)
 
         local titleLbl = create("TextLabel", {
             BackgroundTransparency = 1,
-            Size = UDim2.new(1, -54, 0, desc and 14 or 24),
+            Size = UDim2.new(1, 0, 0, desc and 14 or 24),
             Font = Enum.Font.GothamSemibold,
             Text = text,
             TextSize = 11,
             TextTruncate = Enum.TextTruncate.AtEnd,
             TextXAlignment = Enum.TextXAlignment.Left,
             ZIndex = 10,
-            Parent = row,
+            Parent = clickZone,
         })
         bindTheme(titleLbl, { TextColor3 = "TextPrimary" })
 
@@ -1586,14 +1601,14 @@ local function attachSectionMethods(target, container)
             local descLbl = create("TextLabel", {
                 BackgroundTransparency = 1,
                 Position = UDim2.new(0, 0, 0, 16),
-                Size = UDim2.new(1, -54, 0, 12),
+                Size = UDim2.new(1, 0, 0, 12),
                 Font = Enum.Font.Gotham,
                 Text = desc,
                 TextSize = 9,
                 TextTruncate = Enum.TextTruncate.AtEnd,
                 TextXAlignment = Enum.TextXAlignment.Left,
                 ZIndex = 10,
-                Parent = row,
+                Parent = clickZone,
             })
             bindTheme(descLbl, { TextColor3 = "TextMuted" })
         end
@@ -2169,11 +2184,12 @@ local function attachSectionMethods(target, container)
             local totalHeight = isOpen and (39 + listHeight) or 35
             if isOpen then
                 listFrame.Visible = true
+                wrapper.Size = UDim2.new(1, 0, 0, totalHeight)
             end
             tween(listFrame, 0.22, { Size = UDim2.new(1, 0, 0, isOpen and listHeight or 0) })
-            tween(wrapper, 0.22, { Size = UDim2.new(1, 0, 0, totalHeight) })
             tween(chevron, 0.16, { Rotation = isOpen and 180 or 0 })
             if not isOpen then
+                wrapper.Size = UDim2.new(1, 0, 0, 35)
                 spawnTask(function()
                     waitTask(0.22)
                     if not isOpen and listFrame and listFrame.Parent then
@@ -3003,7 +3019,7 @@ local function attachSectionMethods(target, container)
 
         attachInteractiveGlass(headerBtn, "ControlBg", "ControlTransparency", "ControlHoverBg", "ControlHoverTransparency", function()
             isOpen = not isOpen
-            tween(wrapper, 0.22, { Size = UDim2.new(1, 0, 0, isOpen and 159 or 35) })
+            wrapper.Size = UDim2.new(1, 0, 0, isOpen and 159 or 35)
         end)
 
         local api = { Instance = wrapper, Flag = flag }
@@ -3214,7 +3230,7 @@ function MiKiLib:CreateWindow(opts)
         Position = UDim2.new(0, 0, 0, headerHeight + 1),
         Size = UDim2.new(1, 0, 1, -(headerHeight + 1)),
         BackgroundTransparency = 1,
-        ClipsDescendants = true,
+        ClipsDescendants = false,
         ZIndex = 5,
         Parent = mainFrame,
     })
@@ -3441,7 +3457,7 @@ function MiKiLib:CreateWindow(opts)
             ZIndex = 7,
             Parent = pagesContainer,
         })
-        applyPadding(page, 1, 4, 8, 1)
+        applyPadding(page, 2, 4, 10, 2)
         local pageLayout = create("UIListLayout", {
             SortOrder = Enum.SortOrder.LayoutOrder,
             Padding = UDim.new(0, 6),
@@ -3450,7 +3466,7 @@ function MiKiLib:CreateWindow(opts)
 
         local function refreshPageCanvas()
             if pageLayout then
-                page.CanvasSize = UDim2.new(0, 0, 0, pageLayout.AbsoluteContentSize.Y + 18)
+                page.CanvasSize = UDim2.new(0, 0, 0, pageLayout.AbsoluteContentSize.Y + 22)
             end
         end
         pageLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(refreshPageCanvas)
