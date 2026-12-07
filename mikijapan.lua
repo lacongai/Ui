@@ -533,17 +533,14 @@ local function createLiquidLens(parent, radius, baseZ)
         Name = "LiquidGlassHalo",
         AnchorPoint = Vector2.new(0.5, 0.5),
         Position = UDim2.new(0.5, 0, 0.5, 1),
-        Size = UDim2.new(1, 6, 1, 6),
+        Size = UDim2.new(1, 4, 1, 4),
         BackgroundColor3 = Color3.fromRGB(0, 0, 0),
-        BackgroundTransparency = 0.90,
+        BackgroundTransparency = 0.93,
         BorderSizePixel = 0,
         ZIndex = math.max(1, z - 3),
         Parent = parent,
     })
     applyCorner(halo, r)
-    bindTheme(halo, {
-        BackgroundColor3 = "ShadowColor",
-    })
 
     local lens = create("Frame", {
         Name = "LiquidGlassLens",
@@ -557,20 +554,18 @@ local function createLiquidLens(parent, radius, baseZ)
     applyCorner(lens, r)
     local grad = create("UIGradient", {
         Rotation = 128, Offset = Vector2.new(-0.18, 0),
+        Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0.00, Color3.fromRGB(255, 255, 255)),
+            ColorSequenceKeypoint.new(0.50, Color3.fromRGB(246, 250, 255)),
+            ColorSequenceKeypoint.new(1.00, Color3.fromRGB(255, 255, 255)),
+        }),
         Transparency = NumberSequence.new({
-            NumberSequenceKeypoint.new(0.00, 0.22),
+            NumberSequenceKeypoint.new(0.00, 0.24),
             NumberSequenceKeypoint.new(0.32, 0.88),
             NumberSequenceKeypoint.new(0.68, 0.90),
-            NumberSequenceKeypoint.new(1.00, 0.36),
+            NumberSequenceKeypoint.new(1.00, 0.34),
         }), Parent = lens,
     })
-    bindTheme(grad, nil, function(g, p)
-        g.Color = ColorSequence.new({
-            ColorSequenceKeypoint.new(0.00, Color3.fromRGB(255, 255, 255)),
-            ColorSequenceKeypoint.new(0.50, p.SpecularStart),
-            ColorSequenceKeypoint.new(1.00, p.LeafGreenBright),
-        })
-    end)
 
     local innerRim = create("Frame", {
         Name = "LiquidInnerRim",
@@ -603,9 +598,9 @@ local function createLiquidLens(parent, radius, baseZ)
     create("UIGradient", {
         Rotation = 0,
         Transparency = NumberSequence.new({
-            NumberSequenceKeypoint.new(0.00, 0.80),
+            NumberSequenceKeypoint.new(0.00, 0.82),
             NumberSequenceKeypoint.new(0.50, 0.00),
-            NumberSequenceKeypoint.new(1.00, 0.80),
+            NumberSequenceKeypoint.new(1.00, 0.82),
         }),
         Parent = meniscus,
     })
@@ -613,15 +608,23 @@ local function createLiquidLens(parent, radius, baseZ)
     local bottomCaustic = create("Frame", {
         Name = "LiquidBottomCaustic",
         Position = UDim2.new(0.18, 0, 0.72, 0),
-        Size = UDim2.new(0.64, 0, 0.16, 0),
+        Size = UDim2.new(0.64, 0, 0.14, 0),
         BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-        BackgroundTransparency = 0.72,
+        BackgroundTransparency = 0.80,
         BorderSizePixel = 0,
         ZIndex = z + 2,
         Parent = lens,
     })
     applyCorner(bottomCaustic, UDim.new(1, 0))
-    bindTheme(bottomCaustic, { BackgroundColor3 = "LeafGreenBright" })
+    create("UIGradient", {
+        Rotation = 0,
+        Transparency = NumberSequence.new({
+            NumberSequenceKeypoint.new(0.00, 0.85),
+            NumberSequenceKeypoint.new(0.50, 0.00),
+            NumberSequenceKeypoint.new(1.00, 0.85),
+        }),
+        Parent = bottomCaustic,
+    })
 
     local controller = {
         Halo = halo,
@@ -637,17 +640,17 @@ local function createLiquidLens(parent, radius, baseZ)
         grad.Offset = Vector2.new((rNorm - 0.5) * 0.70, isActive and -0.14 or 0)
         grad.Rotation = 128 + (rNorm - 0.5) * 24
         if isActive then
-            tween(halo,          0.14, { Size = UDim2.new(1, 12, 1, 12), BackgroundTransparency = 0.76 })
-            tween(lens,          0.14, { BackgroundTransparency = 0.84 })
-            tween(innerStroke,   0.14, { Thickness = 1.2, Transparency = 0.16 })
+            tween(halo,          0.14, { Size = UDim2.new(1, 6, 1, 6), BackgroundTransparency = 0.85 })
+            tween(lens,          0.14, { BackgroundTransparency = 0.86 })
+            tween(innerStroke,   0.14, { Thickness = 1.2, Transparency = 0.14 })
             tween(meniscus,      0.14, { BackgroundTransparency = 0.05 })
-            tween(bottomCaustic, 0.14, { BackgroundTransparency = 0.34 })
+            tween(bottomCaustic, 0.14, { BackgroundTransparency = 0.48 })
         else
-            tween(halo,          0.20, { Size = UDim2.new(1, 6, 1, 6), BackgroundTransparency = 0.90 })
+            tween(halo,          0.20, { Size = UDim2.new(1, 4, 1, 4), BackgroundTransparency = 0.93 })
             tween(lens,          0.20, { BackgroundTransparency = 0.72 })
             tween(innerStroke,   0.20, { Thickness = 0.9, Transparency = 0.42 })
             tween(meniscus,      0.20, { BackgroundTransparency = 0.18 })
-            tween(bottomCaustic, 0.20, { BackgroundTransparency = 0.72 })
+            tween(bottomCaustic, 0.20, { BackgroundTransparency = 0.80 })
         end
     end
 
@@ -1402,12 +1405,10 @@ local function attachSectionMethods(target, container, sectionScope)
         local droplet = create("Frame", {
             Name="LiquidGlassPill", AnchorPoint=Vector2.new(0.5,0.5),
             Position= UDim2.new(0, state and 33 or 15, 0.5, 0),
-            Size=UDim2.new(0,24,0,18), BackgroundTransparency=0.14, BorderSizePixel=0, ZIndex=11, Parent=track,
+            Size=UDim2.new(0,24,0,18), BackgroundColor3=Color3.fromRGB(255,255,255), BackgroundTransparency=0.14, BorderSizePixel=0, ZIndex=11, Parent=track,
         })
         applyCorner(droplet, UDim.new(1,0))
-        bindTheme(droplet,{BackgroundColor3="Droplet"})
-        local dStroke = create("UIStroke",{ApplyStrokeMode=Enum.ApplyStrokeMode.Border,Thickness=1.0,Parent=droplet})
-        bindTheme(dStroke,{Color="GlassStroke",Transparency=0.18})
+        local dStroke = create("UIStroke",{ApplyStrokeMode=Enum.ApplyStrokeMode.Border,Color=Color3.fromRGB(255,255,255),Thickness=1.0,Transparency=0.18,Parent=droplet})
         local pillLens = createLiquidLens(droplet, UDim.new(1,0), 12)
 
         local function setLiquidActive(isDragging, ratio)
@@ -1517,7 +1518,7 @@ local function attachSectionMethods(target, container, sectionScope)
         local callback = opts.Callback
         local flag     = resolveFlag(opts, text)
 
-        local row = createControlRow(container, 52, getOrder())
+        local row = createControlRow(container, 54, getOrder())
 
         local topRow = create("Frame",{Size=UDim2.new(1,0,0,15),BackgroundTransparency=1,ZIndex=7,Parent=row})
         local titleLbl = create("TextLabel",{BackgroundTransparency=1,Size=UDim2.new(0.70,0,1,0),Font=Enum.Font.GothamSemibold,Text=text,TextSize=11,TextTruncate=Enum.TextTruncate.AtEnd,TextXAlignment=Enum.TextXAlignment.Left,ZIndex=7,Parent=topRow})
@@ -1525,8 +1526,8 @@ local function attachSectionMethods(target, container, sectionScope)
         local valBadge = create("TextLabel",{AnchorPoint=Vector2.new(1,0.5),Position=UDim2.new(1,0,0.5,0),Size=UDim2.new(0.30,0,1,0),BackgroundTransparency=1,Font=Enum.Font.GothamBold,Text=formatNumber(value,step)..suffix,TextSize=10,TextTruncate=Enum.TextTruncate.AtEnd,TextXAlignment=Enum.TextXAlignment.Right,ZIndex=7,Parent=topRow})
         bindTheme(valBadge,{TextColor3="LeafGreen"})
 
-        local trackHit = create("TextButton",{Position=UDim2.new(0,0,0,21),Size=UDim2.new(1,0,0,24),BackgroundTransparency=1,Text="",AutoButtonColor=false,ZIndex=8,Parent=row})
-        local track = create("Frame",{AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,0,0.5,0),Size=UDim2.new(1,0,0,7),BorderSizePixel=0,ZIndex=7,Parent=trackHit})
+        local trackHit = create("TextButton",{Position=UDim2.new(0,0,0,19),Size=UDim2.new(1,0,0,22),BackgroundTransparency=1,Text="",AutoButtonColor=false,ZIndex=8,Parent=row})
+        local track = create("Frame",{AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,14,0.5,0),Size=UDim2.new(1,-28,0,7),BorderSizePixel=0,ZIndex=7,Parent=trackHit})
         applyCorner(track, UDim.new(1,0))
         bindTheme(track,{BackgroundColor3="SwitchTrackOff",BackgroundTransparency="SwitchTrackOffTransparency"})
 
@@ -1535,11 +1536,9 @@ local function attachSectionMethods(target, container, sectionScope)
         bindTheme(fill,{BackgroundColor3="LeafGreen"})
         create("UIGradient",{Rotation=0,Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,0.4),NumberSequenceKeypoint.new(1,0.0)}),Parent=fill})
 
-        local knob = create("Frame",{Name="LiquidSliderLens",AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0,0,0.5,0),Size=UDim2.new(0,24,0,16),BackgroundTransparency=0.14,BorderSizePixel=0,ZIndex=11,Parent=track})
+        local knob = create("Frame",{Name="LiquidSliderLens",AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0,0,0.5,0),Size=UDim2.new(0,24,0,16),BackgroundColor3=Color3.fromRGB(255,255,255),BackgroundTransparency=0.14,BorderSizePixel=0,ZIndex=11,Parent=track})
         applyCorner(knob, UDim.new(1,0))
-        bindTheme(knob,{BackgroundColor3="Droplet"})
-        local kStroke = create("UIStroke",{ApplyStrokeMode=Enum.ApplyStrokeMode.Border,Thickness=1.0,Parent=knob})
-        bindTheme(kStroke,{Color="GlassStroke",Transparency=0.18})
+        local kStroke = create("UIStroke",{ApplyStrokeMode=Enum.ApplyStrokeMode.Border,Color=Color3.fromRGB(255,255,255),Thickness=1.0,Transparency=0.18,Parent=knob})
         local knobLens = createLiquidLens(knob, UDim.new(1,0), 12)
 
         local function setSliderLensActive(active, ratio)
