@@ -2151,7 +2151,7 @@ function MiKiLib:CreateQuickMenu(windowObj)
     local panel = create("Frame", {
         Name = "MiKiLib_QuickMenu",
         AnchorPoint = Vector2.new(0, 1),
-        Position    = UDim2.new(0, 40, 1, -10),
+        Position    = UDim2.new(0, 70, 1, -10),
         Size        = UDim2.new(0, 128, 0, 30),
         ZIndex      = 90,
         Parent      = root,
