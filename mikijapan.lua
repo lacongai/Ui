@@ -1396,11 +1396,9 @@ local function attachSectionMethods(target, container, sectionScope)
         local track = create("TextButton", {
             Name="LiquidSwitchTrack", AnchorPoint=Vector2.new(1,0.5), Position=UDim2.new(1,0,0.5,0),
             Size=UDim2.new(0,64,0,28), Text="", AutoButtonColor=false,
-            BorderSizePixel=0, ClipsDescendants=false, ZIndex=8, Parent=row,
+            BackgroundTransparency=0, BorderSizePixel=0, ClipsDescendants=false, ZIndex=8, Parent=row,
         })
         applyCorner(track, UDim.new(1,0))
-        local trackStroke = create("UIStroke",{ApplyStrokeMode=Enum.ApplyStrokeMode.Border,Thickness=0.9,Parent=track})
-        bindTheme(trackStroke,{Color="GlassStroke",Transparency=0.35})
 
         local droplet = create("Frame", {
             Name="LiquidGlassPill", AnchorPoint=Vector2.new(0.5,0.5),
@@ -1408,51 +1406,44 @@ local function attachSectionMethods(target, container, sectionScope)
             Size=UDim2.new(0,38,0,24), BackgroundColor3=Color3.new(1,1,1), BackgroundTransparency=0, BorderSizePixel=0, ZIndex=11, Parent=track,
         })
         applyCorner(droplet, UDim.new(1,0))
-        local dStroke = create("UIStroke",{ApplyStrokeMode=Enum.ApplyStrokeMode.Border,Color=Color3.new(1,1,1),Thickness=1.5,Transparency=0.4,Parent=droplet})
-        local pillLens = createLiquidLens(droplet, UDim.new(1,0), 12)
+        create("UIStroke",{ApplyStrokeMode=Enum.ApplyStrokeMode.Border,Color=Color3.new(1,1,1),Thickness=1.5,Transparency=0.4,Parent=droplet})
 
-        local function setLiquidActive(isDragging, ratio)
-            pillLens.SetActive(isDragging, ratio)
-            if isDragging then
+        local function setLiquidActive(isActive)
+            if isActive then
                 tween(droplet, 0.15, { Size=UDim2.new(0,48,0,34), BackgroundTransparency=0.5 }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-                tween(dStroke, 0.15, { Thickness=1.6, Transparency=0.12 })
             else
                 tween(droplet, 0.20, { Size=UDim2.new(0,38,0,24), BackgroundTransparency=0 }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-                tween(dStroke, 0.20, { Thickness=1.5, Transparency=0.4 })
             end
         end
 
         local animToken = 0
         local draggingSwitch, dragMoved, dragStartX, currentRatio = false, false, 0, state and 1 or 0
+        local lastDragOn = state
 
         local function renderSwitch(animate)
             local p = getPalette()
             local tColor = state and p.LeafGreen or p.SwitchTrackOff
-            local tTrans = state and 0.14 or p.SwitchTrackOffTransparency
             local tPos   = UDim2.new(0, state and 43 or 21, 0.5, 0)
             currentRatio = state and 1 or 0
             if animate then
                 animToken = animToken + 1
                 local myToken = animToken
                 pulseMotion(0.35)
-                setLiquidActive(true, currentRatio)
-                tween(track,   0.25, {BackgroundColor3=tColor, BackgroundTransparency=tTrans})
+                setLiquidActive(true)
+                tween(track,   0.25, {BackgroundColor3=tColor, BackgroundTransparency=0}, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
                 tween(droplet, 0.35, {Position=tPos}, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
                 spawnTask(function()
                     waitTask(0.22)
                     if droplet and droplet.Parent and animToken == myToken and not draggingSwitch then
-                        setLiquidActive(false, state and 1 or 0)
+                        setLiquidActive(false)
                     end
                 end)
             else
                 track.BackgroundColor3         = tColor
-                track.BackgroundTransparency   = tTrans
+                track.BackgroundTransparency   = 0
                 droplet.Position               = tPos
                 droplet.Size                   = UDim2.new(0,38,0,24)
                 droplet.BackgroundTransparency = 0
-                dStroke.Thickness              = 1.5
-                dStroke.Transparency           = 0.4
-                pillLens.Grad.Offset           = Vector2.new(state and 0.35 or -0.35, 0)
             end
         end
 
@@ -1472,10 +1463,12 @@ local function attachSectionMethods(target, container, sectionScope)
         local function applyDragRatio(r)
             currentRatio = clamp(r,0,1)
             local p = getPalette()
-            droplet.Position             = UDim2.new(0, 21 + currentRatio*22, 0.5, 0)
-            pillLens.SetActive(true, currentRatio)
-            track.BackgroundColor3       = currentRatio>=0.5 and p.LeafGreen or p.SwitchTrackOff
-            track.BackgroundTransparency = currentRatio>=0.5 and 0.14 or p.SwitchTrackOffTransparency
+            droplet.Position = UDim2.new(0, 21 + currentRatio*22, 0.5, 0)
+            local nowOn = currentRatio >= 0.5
+            if nowOn ~= lastDragOn then
+                lastDragOn = nowOn
+                tween(track, 0.20, { BackgroundColor3 = nowOn and p.LeafGreen or p.SwitchTrackOff }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+            end
             pulseMotion(0.20)
         end
 
@@ -1484,13 +1477,13 @@ local function attachSectionMethods(target, container, sectionScope)
             if input.UserInputType==Enum.UserInputType.MouseButton1 or input.UserInputType==Enum.UserInputType.Touch then
                 pressingRow = true
                 animToken = animToken + 1
-                setLiquidActive(true, state and 1 or 0)
+                setLiquidActive(true)
             end
         end)
         clickZone.MouseLeave:Connect(function()
             if pressingRow and not draggingSwitch then
                 pressingRow = false
-                setLiquidActive(false, state and 1 or 0)
+                setLiquidActive(false)
             end
         end)
 
@@ -1498,8 +1491,9 @@ local function attachSectionMethods(target, container, sectionScope)
             if input.UserInputType==Enum.UserInputType.MouseButton1 or input.UserInputType==Enum.UserInputType.Touch then
                 draggingSwitch=true; dragMoved=false; dragStartX=input.Position.X
                 currentRatio=state and 1 or 0
+                lastDragOn=state
                 animToken = animToken + 1
-                setLiquidActive(true, currentRatio)
+                setLiquidActive(true)
             end
         end)
         if UserInputService then
@@ -1521,7 +1515,7 @@ local function attachSectionMethods(target, container, sectionScope)
                     spawnTask(function()
                         waitTask(0.05)
                         if droplet and droplet.Parent and animToken == releaseToken and not draggingSwitch then
-                            setLiquidActive(false, state and 1 or 0)
+                            setLiquidActive(false)
                         end
                     end)
                 end
